@@ -153,7 +153,7 @@ export default function Messages() {
             : list.length === 0 ? <div className="empty"><MailOpen size={20} strokeWidth={1.5} className="ico" /><strong>{filter === "closed" ? "No closed conversations" : "No messages here"}</strong><span>New parent messages will appear here.</span></div>
             : list.map(x => (
               <button key={x.id} className={clsx("citem", x.id === sel && "on")} onClick={() => setSel(x.id)} aria-current={x.id === sel}>
-                <div className="l1">{URGENT.includes(x.topic) && x.status === "open" && <span className="dot" aria-label="Urgent" />}<b>{parent(x)}</b><span className="tm">{ago(x.created_at)}</span></div>
+                <div className="l1">{URGENT.includes(x.topic) && x.status === "open" && <span className="dot" role="img" aria-label="Urgent" />}<b>{parent(x)}</b><span className="tm">{ago(x.created_at)}</span></div>
                 <div className="l2">{x.students?.name ?? "—"} · {x.family_id ?? ""} · {TOPIC[x.topic] ?? x.topic}</div>
                 <UText as="div" className="pv" text={x.message} />
               </button>

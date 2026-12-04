@@ -119,7 +119,7 @@ export default function Home() {
               <ul className="mini">
                 {att.map(a => (
                   <li key={a.key}>
-                    {a.urgent ? <span className="dot" aria-label="Urgent" /> : <span style={{ width: 7 }} />}
+                    {a.urgent ? <span className="dot" role="img" aria-label="Urgent" /> : <span style={{ width: 7 }} />}
                     <span className="faint" aria-hidden="true">{a.kind === "msg" ? <MessageSquare size={14} /> : a.kind === "meeting" ? <CalendarDays size={14} /> : <FileText size={14} />}</span>
                     <Avatar name={a.who} />
                     <span className="t"><b style={{ fontWeight: 500 }}>{a.who}</b> <span className="muted">· {a.what}</span></span>
