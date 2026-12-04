@@ -12,7 +12,11 @@ export default function Reports() {
     const { data } = await supabase.from("report_requests")
       .select("id,created_at,draft,family_id,status")
       .eq("status", "Pending").order("created_at", { ascending: false });
-    setRows(data ?? []);
+    const fams = [...new Set((data ?? []).map(r => r.family_id))];
+    const { data: kids } = await supabase.from("students").select("family_id,name").in("family_id", fams.length ? fams : ["-"]);
+    const names: Record<string, string> = {};
+    (kids ?? []).forEach(k => { names[k.family_id] = names[k.family_id] ? names[k.family_id] + ", " + k.name : k.name; });
+    setRows((data ?? []).map(r => ({ ...r, child: names[r.family_id] ?? "" })));
   }
   useEffect(() => { load(); }, []);
 
@@ -31,8 +35,8 @@ export default function Reports() {
       {rows.length === 0 && <p className="muted">No reports waiting.</p>}
       {rows.map(r => (
         <div className="card" key={r.id}>
-          <div className="muted">Family {r.family_id} · requested {new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })}</div>
-          <textarea style={{ minHeight: 200 }} value={edit[r.id] ?? r.draft ?? ""} onChange={e => setEdit({ ...edit, [r.id]: e.target.value })} />
+          <div className="row"><strong>{r.child || "Unknown child"}</strong><span className="muted">Family {r.family_id} · requested {new Date(r.created_at).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })}</span></div>
+          <textarea style={{ minHeight: 200 }} value={edit[r.id] ?? String(r.draft ?? "").replace(/^\s*DRAFT for teacher approval\.?\s*/i, "")} onChange={e => setEdit({ ...edit, [r.id]: e.target.value })} />
           <input placeholder="Note to parent (optional)" value={note[r.id] ?? ""} onChange={e => setNote({ ...note, [r.id]: e.target.value })} />
           <div className="row" style={{ marginTop: 8 }}>
             <button className="primary" onClick={() => decide(r.id, true)}>Approve & send</button>
