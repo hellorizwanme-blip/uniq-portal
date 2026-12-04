@@ -307,6 +307,21 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 .art q{font-family:Inter,sans-serif;font-style:normal;font-weight:500;letter-spacing:-.01em}
 .sheet{border-radius:12px}
 }
+.ib{position:relative}
+.ib .dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#C96E55;border:2px solid #fff}
+.upd h3{font-size:.95rem;margin:0 0 8px;color:var(--t800)}
+.upd .grp{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+.upd .grp:first-of-type{margin-top:4px}
+.upd .it{border:1px solid var(--line2,#E4E9EB);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.upd .it b{display:block;font-size:.92rem;color:#14222D}
+.upd .it small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
+.upd .it p{margin:6px 0 0;font-size:.88rem;color:#2A3740;line-height:1.45;white-space:pre-wrap}
+.upd .it .q{color:var(--muted);font-style:italic}
+.upd .it.new{border-color:#C96E55;box-shadow:inset 3px 0 0 #C96E55}
+.upd .st{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.upd .st.ok{background:#E3F1E6;color:#22643A}.upd .st.wait{background:#FBF0DA;color:#8A5A12}.upd .st.no{background:#F7E3DE;color:#8E3A26}
+.upd .empty{color:var(--muted);font-size:.88rem;margin:0 0 6px}
+.upd .more{margin-top:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 </style>
 </head>
@@ -315,6 +330,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 <aside class="side" aria-hidden="false">
 <div class="brand"><div class="logo">Q</div><div><b>UniQ</b><small>by Unique School System</small></div></div>
 <div class="sidecard sidekid" id="sideKid" hidden><div class="av lg" id="sideAv">AA</div><div><b id="sideName"></b><small>Grade 4A · Unique School System</small></div></div>
+<div class="sidecard upd" id="sideUpd" hidden aria-live="polite"><h3>Meetings &amp; teacher replies</h3><div id="sideUpdBody"></div></div>
 <div class="sidecard trust"><h3>Why parents trust UniQ</h3><ul>
 <li><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Teacher-approved reports and meetings</li>
 <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg>Private: details hidden from the AI</li>
@@ -337,6 +353,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 </div>
 <div class="ferr" id="loginErr" role="alert" hidden></div>
 <button class="btn p l" id="loginBtn" type="submit">Continue</button>
+<p class="agree" style="margin:10px 0 0;font-size:.85rem;color:var(--muted);line-height:1.45">You are chatting with an AI. Names, numbers and PINs are hidden before the AI sees your message, and teachers approve reports and meetings. By continuing you agree. <button type="button" class="link" id="agreeMore" style="font-size:inherit">Details</button></p>
 <div class="links"><button type="button" class="link" id="forgot">Forgot PIN? Call office</button><button type="button" class="link" id="whatIs">What is UniQ?</button></div>
 <div class="links" style="justify-content:center"><a class="link" href="/">← Not a parent? Back to start</a></div>
 </form>
@@ -369,6 +386,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 <h1 id="chatTitle">Chat about your child</h1>
 <div class="sp"></div>
 <span class="pill">Pilot</span>
+<button class="ib" id="updBtn" type="button" aria-label="Meetings and teacher replies" hidden><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="dot" id="updDot" hidden></span></button>
 <button class="ib" id="privBtn" type="button" aria-label="Privacy and data"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg></button>
 <button class="ib" id="menuBtn" type="button" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
@@ -395,6 +413,13 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 <button class="btn t" data-a="close">Not now</button>
 </div></div>
 </template>
+<template id="tUpd">
+<div class="scrim"><div class="sheet upd" role="dialog" aria-modal="true" aria-labelledby="uT">
+<div class="handle"></div><h2 id="uT">Meetings &amp; teacher replies</h2>
+<div data-k="body"></div>
+<button class="btn t" data-a="close">Close</button>
+</div></div>
+</template>
 <template id="tMenu">
 <div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
 <div class="handle"></div>
@@ -402,6 +427,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 <div class="sec">Text size</div>
 <div class="seg" data-k="size"><button data-s="16">A</button><button data-s="18">A+</button><button data-s="20">A++</button></div>
 <div class="mlist">
+<button class="mi" data-a="upd"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>Meetings &amp; teacher replies</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <button class="mi" data-a="privacy"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg><span>Privacy &amp; data</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <button class="mi" data-a="about"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg><span>Help &amp; FAQ</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
 <button class="mi" data-a="logout"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Log out</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -524,7 +550,7 @@ b.innerHTML=body.split("\n").map(function(l){return urLine(md(l),l)}).join("\n")
 if(sources&&sources.length){var sc=el("div","srcs");sources.forEach(function(s){var c=el("span","src",ICON.book);c.appendChild(document.createTextNode(s));sc.appendChild(c)});b.appendChild(sc)}
 stack.appendChild(b);return b;
 }
-function renderBot(text,live){
+function renderBot(text,live){if(live&&/Requested:|meeting|report/i.test(String(text)))setTimeout(function(){typeof loadUpd==="function"&&loadUpd()},800);
 var p=parse(text),st=botRow();
 if(p.requested){requestedCard(st,p.raw);down();return}
 if(/1122/.test(p.raw)&&/passed this to your child.s class teacher/i.test(p.raw)){safetyCard(st,p.raw);down();return}
@@ -734,7 +760,7 @@ renderKidBar();var c=$("chips");c.innerHTML="";
 SUGGEST.forEach(function(s){var b=el("button","chip");b.type="button";b.setAttribute("role","listitem");b.textContent=s;b.onclick=function(){send(s)};c.appendChild(b)});
 }
 function openChat(){
-show("vChat");setChild(child);renderChips();$("offline").hidden=navigator.onLine;
+show("vChat");setChild(child);renderChips();startUpd();$("offline").hidden=navigator.onLine;
 msgs.innerHTML="";msgs.appendChild(el("div","day","Today"));
 hist.forEach(function(m){if(m.w==="u"){var x=renderUser(m.t);x.meta.textContent=""}else renderBot(m.t,false)});
 down();
@@ -762,11 +788,11 @@ $("showPin").onclick=function(){var on=$("pins").classList.toggle("shown");pins.
 pins.forEach(function(p){p.type="password"});
 $("loginForm").onsubmit=function(e){
 e.preventDefault();if(busy)return;
-if(S.get("uniq_consent")!=="1"){openConsent(true);return}
 var d=phoneDigits(),pin=pinVal();
 if(!/^3\d{9}$/.test(d)){loginErr("Enter the 10-digit mobile number after +92, e.g. 300 1234567.","phone");phone.focus();return}
 if(!/^\d{4}$/.test(pin)){loginErr("Enter your 4-digit PIN.","pin");pins[Math.min(pin.length,3)].focus();return}
 if(!navigator.onLine){loginErr("You're offline. Connect to the internet and try again.","pin");return}
+S.set("uniq_consent","1");
 var text="0"+d.slice(0,3)+"-"+d.slice(3)+" "+pin;
 S.set("uniq_phone",d);
 var btn=$("loginBtn");btn.classList.add("loading");btn.innerHTML='<span class="spin"></span>Checking…';busy=true;
@@ -783,7 +809,7 @@ else{clearPins();loginErr(reply.split("\n")[0]||"Something went wrong. Please tr
 .then(function(){busy=false;btn.classList.remove("loading");btn.textContent="Continue"});
 };
 function prefillPhone(){var d=S.get("uniq_phone");if(d&&!phone.value)phone.value=d.slice(0,3)+" "+d.slice(3)}
-function resetLocal(keepPhone){
+function resetLocal(keepPhone){clearInterval(updTimer);UPD=null;$("updBtn").hidden=true;$("sideUpd").hidden=true;
 hist=[];S.del("uniq_history");S.del("uniq_child");S.del("uniq_focus");child="";focusKid="";if(!keepPhone)S.del("uniq_phone");
 closeSheet();msgs.innerHTML="";$("chips").innerHTML="";$("kidbar").innerHTML="";$("kidbar").hidden=true;setChild("");
 sid=newId();S.set("uniq_session",sid);
@@ -798,7 +824,7 @@ function tick(){var s=Math.max(0,Math.round((until-Date.now())/1000));$("clock")
 tick();lockTimer=setInterval(tick,1000);
 }
 $("lockBack").onclick=function(){show("vLogin");prefillPhone()};
-$("backStart").onclick=function(){show("vLogin");openConsent()};
+$("backStart").onclick=function(){show("vLogin");prefillPhone()};
 var openSheet=null;
 function sheet(id,setup){
 closeSheet();var n=document.importNode($(id).content,true),scrim=n.firstElementChild;
@@ -820,6 +846,7 @@ var ks=kids();s.querySelector('[data-k="av"]').textContent=ks.length>1?String(ks
 var cur=S.get("uniq_fs")||"16";
 s.querySelectorAll('[data-s]').forEach(function(b){b.classList.toggle("on",b.dataset.s===cur);b.setAttribute("aria-pressed",b.dataset.s===cur);b.onclick=function(){S.set("uniq_fs",b.dataset.s);applyFs();s.querySelectorAll('[data-s]').forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)})}});
 s.querySelector('[data-a="privacy"]').onclick=openPrivacy;
+var ub=s.querySelector('[data-a="upd"]');if(ub){ub.hidden=!child;ub.onclick=openUpd}
 s.querySelector('[data-a="about"]').onclick=openAbout;
 s.querySelector('[data-a="logout"]').onclick=doLogout;
 s.querySelector('[data-a="delete"]').onclick=openDelete;
@@ -847,13 +874,51 @@ sheet("tInfo",function(s){s.querySelector("h2").textContent="What is UniQ?";s.qu
 }
 $("menuBtn").onclick=openMenu;$("kidBtn").onclick=openMenu;$("privBtn").onclick=openPrivacy;
 $("whatIs").onclick=openAbout;
+
+// ---- Meetings & teacher replies (read-only, from /api/parent; the server checks this chat session is logged in) ----
+var UPD=null,updTimer=null;
+function hx(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fD(d){try{return new Date(String(d).slice(0,10)+"T00:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}catch(e){return d}}
+function fAgo(t){try{var d=new Date(t);return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}catch(e){return""}}
+var TOPIC={health:"Health",bullying:"Bullying",wellbeing:"Wellbeing",not_in_material:"Your question",booking:"Meeting",report:"Report",other:"Message"};
+function updHTML(u){
+if(!u)return'<p class="empty">Loading…</p>';
+var today=new Date();today.setHours(0,0,0,0);
+var up=(u.meetings||[]).filter(function(m){return new Date(m.date+"T00:00:00")>=today});
+var h='<div class="grp">Meetings</div>';
+if(!up.length)h+='<p class="empty">No upcoming meetings. Ask in the chat, e.g. "Book a meeting with the Maths teacher".</p>';
+up.forEach(function(m){var c=m.status==="Confirmed"?"ok":m.status==="Declined"?"no":"wait",lbl=m.status==="Requested"?"Waiting for teacher":m.status;
+h+='<div class="it"><b>'+hx(fD(m.date))+' · '+hx(String(m.start).slice(0,5))+'<span class="st '+c+'">'+hx(lbl)+'</span></b><small>'+hx(m.type==="PTM"?"Parent-teacher meeting":"Teacher meeting")+' with '+hx(m.teacher||"the teacher")+'</small>'+(m.teacher_reply?'<p>“'+hx(m.teacher_reply)+'”</p>':'')+'</div>'});
+var rs=(u.replies||[]);
+h+='<div class="grp">Teacher replies</div>';
+if(!rs.length)h+='<p class="empty">No messages to teachers yet.</p>';
+rs.slice(0,6).forEach(function(r){var done=r.status==="closed"&&r.reply;
+h+='<div class="it'+(done&&!r.parent_seen?' new':'')+'"><b>'+hx(TOPIC[r.topic]||"Message")+(done?'':'<span class="st wait">Waiting for reply</span>')+'</b><small>'+hx(r.teacher||"Class teacher")+(r.at?' · '+hx(fAgo(r.at)):'')+'</small><p class="q">'+hx(r.question)+'</p>'+(done?'<p>'+hx(r.reply)+'</p>':'')+'</div>'});
+var rp=(u.reports||[])[0];
+if(rp){h+='<div class="grp">Latest learning report</div><div class="it"><small>Approved by the class teacher'+(rp.at?' · '+hx(fAgo(rp.at)):'')+'</small><p>'+hx(String(rp.report).slice(0,420))+(String(rp.report).length>420?'…':'')+'</p>'+(rp.teacher_note?'<p class="q">Teacher note: '+hx(rp.teacher_note)+'</p>':'')+'</div>'}
+return h}
+function unseen(u){return(u&&u.replies||[]).some(function(r){return r.status==="closed"&&r.reply&&!r.parent_seen})}
+function sideVisible(){return window.matchMedia("(min-width:960px)").matches}
+function markSeen(){if(!UPD||!unseen(UPD))return;fetch("/api/parent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sid:sid,action:"seen"})}).catch(function(){});
+(UPD.replies||[]).forEach(function(r){r.parent_seen=true});$("updDot").hidden=true}
+function loadUpd(){if(!child){$("updBtn").hidden=true;$("sideUpd").hidden=true;return}
+fetch("/api/parent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sid:sid})}).then(function(r){return r.json()}).then(function(u){
+if(!u||!u.ok){$("updBtn").hidden=true;$("sideUpd").hidden=true;return}
+UPD=u;$("updBtn").hidden=false;$("sideUpd").hidden=false;$("sideUpdBody").innerHTML=updHTML(u);$("updDot").hidden=!unseen(u);
+var open=document.querySelector(".sheet.upd [data-k='body']");if(open)open.innerHTML=updHTML(u);
+if(sideVisible()&&document.visibilityState==="visible")setTimeout(markSeen,4000)}).catch(function(){})}
+function openUpd(){sheet("tUpd",function(s){s.querySelector('[data-k="body"]').innerHTML=updHTML(UPD);var c=s.querySelector('[data-a="close"]');if(c)c.onclick=closeSheet});markSeen();loadUpd()}
+$("updBtn").onclick=openUpd;
+function startUpd(){loadUpd();clearInterval(updTimer);updTimer=setInterval(loadUpd,60000)}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&child)loadUpd()});
+$("agreeMore").onclick=function(){openConsent(false)};
 $("forgot").onclick=function(){sheet("tInfo",function(s){s.querySelector("h2").textContent="Forgot your PIN?";s.querySelector('[data-k="body"]').innerHTML="<p>For your child's safety, PINs are only reset by the school office. Please call or visit the Unique School System office and ask for a new UniQ PIN.</p>"})};
 function applyFs(){document.documentElement.style.setProperty("--fs",(S.get("uniq_fs")||"15")+"px")}
 if(window.matchMedia("(max-width:520px)").matches)inp.placeholder="Ask about homework…";
 applyFs();
 if((+S.get("uniq_lock")||0)>Date.now())lockout();
 else if(child){openChat()}
-else{show("vLogin");prefillPhone();if(S.get("uniq_consent")!=="1")setTimeout(openConsent,250)}
+else{show("vLogin");prefillPhone()}
 // Hand-off from the portal sign-in page: number + PIN typed there are sent into the chat through the normal login flow.
 (function(){var h=null;try{h=sessionStorage.getItem("uniq_handoff");sessionStorage.removeItem("uniq_handoff")}catch(e){}
 if(!h)return;try{h=JSON.parse(h)}catch(e){return}

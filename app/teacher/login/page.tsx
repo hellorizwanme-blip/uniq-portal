@@ -29,9 +29,9 @@ export default function Login() {
     const p = new URLSearchParams(location.search);
     if (p.get("e") === "notteacher")
       setErr("This account is not linked to a teacher. Please ask the school office to link your email to your teacher record.");
-    if (p.get("role") === "parent") setRole("parent");
+    if (p.get("role") === "parent") { location.replace("/parent"); return; }
   }, []);
-  useEffect(() => { setErr(""); setHint(""); }, [role]);
+  useEffect(() => { setErr(""); setHint(""); if (role === "parent") location.assign("/parent"); }, [role]);  // one parent login: /parent
 
   async function submitTeacher(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr("");
