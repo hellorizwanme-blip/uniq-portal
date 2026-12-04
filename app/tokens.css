@@ -1,0 +1,142 @@
+/* =====================================================================
+   UniQ design tokens
+   Brand colours are UNCHANGED from the original app/globals.css:
+     cream bg #F6F4EE · card #FFFFFF · line #E7E2D6 / #D9D3C4
+     ink #1F2A2B / #4A5657 / #5F6A6B
+     teal #2E5E62 (primary) / #24494C / #E3EEEE
+     amber #E0A64B / #FBF0DC / #7A5414
+     terracotta #C0735C / #F7E7E1 / #8E4430
+     red #B42318 / #FDE7E5 · green #1E7A4C / #E2F3EA · grey-soft #EEEDE8
+   Everything else below is a tint/shade of those values.
+   ===================================================================== */
+:root {
+  /* ---- original brand values (kept, still used by name) ---- */
+  --bg: #F6F4EE;
+  --card: #FFFFFF;
+  --line: #E7E2D6;
+  --line-2: #D9D3C4;
+  --ink: #1F2A2B;
+  --ink-2: #4A5657;
+  --muted: #5F6A6B;
+  --teal: #2E5E62;
+  --teal-2: #24494C;
+  --teal-soft: #E3EEEE;
+  --amber: #E0A64B;
+  --amber-soft: #FBF0DC;
+  --amber-ink: #7A5414;
+  --terra: #C0735C;
+  --terra-soft: #F7E7E1;
+  --terra-ink: #8E4430;
+  --red: #B42318;
+  --red-soft: #FDE7E5;
+  --green: #1E7A4C;
+  --green-soft: #E2F3EA;
+  --grey-soft: #EEEDE8;
+
+  /* ---- primary scale (from teal #2E5E62) ---- */
+  --p-50: #F1F6F6;
+  --p-100: #E3EEEE;
+  --p-200: #C4D9DA;
+  --p-300: #98BBBD;
+  --p-400: #5F8F92;
+  --p-500: #3F7377;
+  --p-600: #2E5E62;
+  --p-700: #24494C;
+  --p-800: #1B3739;
+  --p-900: #132729;
+
+  /* ---- neutrals (warm, from cream/ink, a hint of teal) ---- */
+  --n-0: #FFFFFF;
+  --n-25: #FBFAF7;
+  --n-50: #F6F4EE;
+  --n-100: #EEEDE8;
+  --n-150: #E9E6DD;
+  --n-200: #E7E2D6;
+  --n-300: #D9D3C4;
+  --n-400: #A9A79C;
+  --n-500: #7C8382;
+  --n-600: #5F6A6B;
+  --n-700: #4A5657;
+  --n-800: #2F3B3C;
+  --n-900: #1F2A2B;
+  --n-950: #141C1D;
+
+  /* ---- semantic (muted) ---- */
+  --ok-bg: #E2F3EA;  --ok-bd: #BFE0CD;  --ok-fg: #1E7A4C;
+  --warn-bg: #FBF0DC; --warn-bd: #F0D6A6; --warn-fg: #7A5414;
+  --bad-bg: #FDE7E5; --bad-bd: #F3C4BF; --bad-fg: #B42318;
+  --info-bg: #E3EEEE; --info-bd: #C4D9DA; --info-fg: #24494C;
+  --accent-bg: #F7E7E1; --accent-fg: #8E4430;
+
+  /* ---- surfaces ---- */
+  --surface: var(--n-0);
+  --surface-2: var(--n-25);
+  --hover: rgba(31, 42, 43, .045);
+  --selected: var(--p-100);
+  --border: var(--n-200);
+  --border-strong: var(--n-300);
+  --focus: 0 0 0 2px var(--n-0), 0 0 0 4px var(--p-400);
+
+  /* ---- type ---- */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px; --fs-32: 32px;
+
+  /* ---- space (4px grid) ---- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
+
+  /* ---- radius ---- */
+  --r-ctl: 6px; --r-card: 8px; --r-modal: 12px;
+  /* legacy names */
+  --radius: 8px; --radius-s: 6px;
+
+  /* ---- shadows: floating layers only ---- */
+  --sh-pop: 0 1px 2px rgba(20, 28, 29, .06), 0 4px 12px rgba(20, 28, 29, .08);
+  --sh-modal: 0 2px 4px rgba(20, 28, 29, .06), 0 16px 40px rgba(20, 28, 29, .16);
+  --sh-toast: 0 2px 4px rgba(20, 28, 29, .08), 0 8px 24px rgba(20, 28, 29, .14);
+  --shadow: none;
+
+  /* ---- motion ---- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --d-fast: 120ms; --d: 160ms; --d-slow: 200ms;
+
+  /* ---- layout ---- */
+  --sidebar: 240px;
+  --sidebar-min: 56px;
+  --topbar: 48px;
+}
+
+[data-theme="dark"] {
+  --bg: #121819;
+  --card: #182021;
+  --line: #263031;
+  --line-2: #324041;
+  --ink: #E8ECEA;
+  --ink-2: #C2CAC8;
+  --muted: #8E9997;
+  --teal-soft: #1E3436;
+  --teal-2: #A9CACC;
+  --grey-soft: #222B2C;
+  --amber-soft: #33291A; --amber-ink: #EBC27E;
+  --terra-soft: #3A2620; --terra-ink: #E3A792;
+  --red-soft: #3A1E1B; --red: #F08B80;
+  --green-soft: #183126; --green: #7FCBA0;
+  --n-0: #182021; --n-25: #1B2425; --n-50: #121819; --n-100: #222B2C; --n-150: #263031;
+  --n-200: #263031; --n-300: #324041; --n-600: #8E9997; --n-700: #C2CAC8; --n-900: #E8ECEA;
+  --ok-bg: #183126; --ok-bd: #24493A; --ok-fg: #7FCBA0;
+  --warn-bg: #33291A; --warn-bd: #4D3D22; --warn-fg: #EBC27E;
+  --bad-bg: #3A1E1B; --bad-bd: #5A2C27; --bad-fg: #F08B80;
+  --info-bg: #1E3436; --info-bd: #2B4A4D; --info-fg: #A9CACC;
+  --accent-bg: #3A2620; --accent-fg: #E3A792;
+  --surface: #182021; --surface-2: #1B2425;
+  --hover: rgba(255, 255, 255, .04);
+  --selected: #1E3436;
+  --border: #263031; --border-strong: #324041;
+  --focus: 0 0 0 2px #121819, 0 0 0 4px #5F8F92;
+  --p-100: #1E3436; --p-50: #172628;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-fast: 0ms; --d: 0ms; --d-slow: 0ms; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

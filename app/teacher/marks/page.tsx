@@ -18,11 +18,11 @@ export default function Marks() {
 
   async function load() {
     const a = await supabase.from("assessments").select("assessment_id,date,subject_code,title,total_marks").order("date", { ascending: false });
-    const m = await supabase.from("test_marks").select("assessment_id,released");
+    const m = await supabase.from("test_marks").select("assessment_id,released,released_at");
     if (a.error || m.error) setErr((a.error ?? m.error)!.message);
-    const rel: Record<string, { n: number; r: number }> = {};
-    (m.data ?? []).forEach(x => { const k = (rel[x.assessment_id] ??= { n: 0, r: 0 }); k.n++; if (x.released) k.r++; });
-    setTests((a.data ?? []).map(t => ({ ...t, ...(rel[t.assessment_id] ?? { n: 0, r: 0 }) })));
+    const rel: Record<string, { n: number; r: number; at: string }> = {};
+    (m.data ?? []).forEach((x: any) => { const k = (rel[x.assessment_id] ??= { n: 0, r: 0, at: "" }); k.n++; if (x.released) { k.r++; if (String(x.released_at ?? "") > k.at) k.at = String(x.released_at); } });
+    setTests((a.data ?? []).map(t => ({ ...t, ...(rel[t.assessment_id] ?? { n: 0, r: 0, at: "" }) })));
   }
   useEffect(() => { load(); }, []);
 
@@ -47,7 +47,13 @@ export default function Marks() {
 
   async function release(id: string, on: boolean) {
     if (busy) return;
-    if (on && !(await confirm({ title: "Release these marks to parents?", body: "Are you sure? Parents will be able to see these marks in UniQ straight away.", ok: "Release marks" }))) return;
+    const t = tests?.find(x => x.assessment_id === id);
+    if (on && !(await confirm({
+      title: `Release “${t?.title ?? id}” to ${t?.n ?? 0} families?`,
+      body: `Parents of all ${t?.n ?? 0} students will see their own child's mark (out of ${t?.total_marks ?? "—"}) and your remark in UniQ straight away. Each family sees only their own child. You can hide them again later.`,
+      ok: `Release to ${t?.n ?? 0} families`,
+    }))) return;
+    if (!on && !(await confirm({ title: `Hide “${t?.title ?? id}” from parents?`, body: "Parents will no longer see these marks in UniQ.", ok: "Hide marks" }))) return;
     setBusy(id);
     const { data, error } = await supabase.rpc("portal_release_marks", { p_assessment_id: id, p_release: on });
     setBusy(null);
@@ -59,41 +65,42 @@ export default function Marks() {
 
   return (
     <>
-      <PageHead title="Marks" sub="Edit marks and remarks (saved when you leave a box), then release them to parents." />
+      <PageHead title="Marks" sub="Edit marks and remarks (saved when you leave a box). Release works per assessment, for every student at once." />
       <ErrorBox msg={err} />
       {tests === null ? <SkeletonList n={4} lines={1} /> : tests.length === 0 ? (
         <Empty icon={<ClipboardList size={26} />} title="No tests yet" />
       ) : tests.map(t => {
-        const pill = t.r === t.n && t.n > 0 ? <span className="pill green">Released</span>
-          : t.r > 0 ? <span className="pill amber">{t.r} of {t.n} released</span> : <span className="pill grey">Not released</span>;
+        const pill = t.r === t.n && t.n > 0 ? <span className="pill green">Released{t.at ? ` · ${niceDate(t.at, { day: "numeric", month: "short" })}` : ""}</span>
+          : t.r > 0 ? <span className="pill amber">{t.r} of {t.n} released</span> : <span className="pill grey">Draft · not released</span>;
         const isOpen = open === t.assessment_id;
         return (
-          <div className="card" key={t.assessment_id}>
+          <div className="card tight" key={t.assessment_id} style={{ marginBottom: 8 }}>
             <div className="row">
+              <span className="tag mono" style={{ minWidth: 48, justifyContent: "center" }}>{t.subject_code}</span>
               <div style={{ minWidth: 0 }}>
-                <div className="row" style={{ gap: 8 }}><span className="pill teal">{t.subject_code}</span><h3>{t.title}</h3></div>
-                <div className="muted" style={{ marginTop: 4 }}>{niceDate(t.date, { day: "numeric", month: "short", year: "numeric" })} · out of {t.total_marks}</div>
+                <h3>{t.title}</h3>
+                <div className="muted"><span className="mono">{niceDate(t.date, { day: "numeric", month: "short", year: "numeric" })}</span> · out of <span className="mono">{t.total_marks}</span> · {t.n} {t.n === 1 ? "student" : "students"}</div>
               </div>
               {pill}
               <span className="grow" />
               <button className="btn sm" aria-expanded={isOpen} onClick={() => show(t.assessment_id)}>
-                {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />} {isOpen ? "Close" : "Edit marks"}
+                {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {isOpen ? "Close" : "Edit marks"}
               </button>
               {t.r < t.n
-                ? <button className="btn sm primary" disabled={!!busy || (isOpen && anySaving)} onClick={() => release(t.assessment_id, true)}><Eye size={17} /> {busy === t.assessment_id ? "Releasing…" : "Release"}</button>
-                : <button className="btn sm" disabled={!!busy || (isOpen && anySaving)} onClick={() => release(t.assessment_id, false)}><EyeOff size={17} /> {busy === t.assessment_id ? "Saving…" : "Unrelease"}</button>}
+                ? <button className="btn sm primary" disabled={!!busy || (isOpen && anySaving)} onClick={() => release(t.assessment_id, true)}><Eye size={14} /> {busy === t.assessment_id ? "Releasing…" : `Release to ${t.n}`}</button>
+                : <button className="btn sm" disabled={!!busy || (isOpen && anySaving)} onClick={() => release(t.assessment_id, false)}><EyeOff size={14} /> {busy === t.assessment_id ? "Saving…" : "Unrelease"}</button>}
             </div>
             {isOpen && (
               <div style={{ marginTop: 14 }}>
                 {marks === null ? <Skeleton lines={5} card={false} /> : (
                   <div className="tablewrap tall">
-                    <table>
+                    <table className="stacked">
                       <thead><tr><th>Student</th><th className="num">Marks</th><th>Attendance</th><th>Remark</th></tr></thead>
                       <tbody>
                         {marks.map(m => (
                           <tr key={m.mark_id}>
-                            <td style={{ fontWeight: 500 }}>{m.student_name}</td>
-                            <td className="num">
+                            <td data-l="Student" style={{ fontWeight: 500 }}>{m.student_name}</td>
+                            <td data-l="Marks" className={clsx("num", t.r < t.n && "draft")}>
                               <span className="cellwrap">
                                 <SavedTag s={saving[m.mark_id + "marks_obtained"]} />
                                 <input className="num" inputMode="decimal" aria-label={`Marks for ${m.student_name}`} defaultValue={m.marks_obtained ?? ""}
@@ -101,8 +108,8 @@ export default function Marks() {
                                 <span className="muted">/ {m.total_marks}</span>
                               </span>
                             </td>
-                            <td><span className={clsx("pill", /absent/i.test(m.attendance ?? "") ? "terra" : "grey")}>{m.attendance ?? "—"}</span></td>
-                            <td>
+                            <td data-l="Attendance"><span className={clsx("pill", /absent/i.test(m.attendance ?? "") ? "terra" : "grey")}>{m.attendance ?? "—"}</span></td>
+                            <td data-l="Remark">
                               <span className="cellwrap" style={{ width: "100%" }}>
                                 <input dir="auto" aria-label={`Remark for ${m.student_name}`} defaultValue={m.remark ?? ""} style={{ minWidth: 160 }}
                                   onBlur={e => saveMark(m.mark_id, "remark", e.target.value, m.remark)} />
@@ -127,6 +134,6 @@ export default function Marks() {
 function SavedTag({ s }: { s?: Save }) {
   if (!s) return <span className="saved" aria-hidden="true" />;
   if (s === "wait") return <span className="saved wait" aria-live="polite">saving…</span>;
-  if (s === "ok") return <span className="saved" aria-live="polite">saved ✓</span>;
+  if (s === "ok") return <span className="saved" aria-live="polite">saved</span>;
   return <span className="saved bad" role="alert" title={s}>not saved</span>;
 }

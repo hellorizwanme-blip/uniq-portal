@@ -45,9 +45,9 @@ export function niceDate(ymd?: string | null, opts: Intl.DateTimeFormatOptions =
 }
 
 /* ---------- toast + confirm ---------- */
-type Toast = { id: number; text: string; err?: boolean };
+type Toast = { id: number; text: string; err?: boolean; undo?: () => void };
 type Confirm = { title: string; body?: string; ok: string; danger?: boolean; resolve: (v: boolean) => void };
-const Ctx = createContext<{ toast: (t: string, err?: boolean) => void; confirm: (o: Omit<Confirm, "resolve">) => Promise<boolean> }>({
+const Ctx = createContext<{ toast: (t: string, err?: boolean, undo?: () => void) => void; confirm: (o: Omit<Confirm, "resolve">) => Promise<boolean> }>({
   toast: () => {}, confirm: async () => false,
 });
 export const useUI = () => useContext(Ctx);
@@ -55,10 +55,10 @@ export const useUI = () => useContext(Ctx);
 export function UIProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [dlg, setDlg] = useState<Confirm | null>(null);
-  const toast = useCallback((text: string, err?: boolean) => {
+  const toast = useCallback((text: string, err?: boolean, undo?: () => void) => {
     const id = Date.now() + Math.random();
-    setToasts(t => [...t, { id, text, err }]);
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), err ? 7000 : 4000);
+    setToasts(t => [...t, { id, text, err, undo }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), err ? 7000 : undo ? 6000 : 4000);
   }, []);
   const confirm = useCallback((o: Omit<Confirm, "resolve">) => new Promise<boolean>(resolve => setDlg({ ...o, resolve })), []);
   const close = (v: boolean) => { dlg?.resolve(v); setDlg(null); };
@@ -68,7 +68,8 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
       <div className="toasts" role="status" aria-live="polite">
         {toasts.map(t => (
           <div key={t.id} className={clsx("toast", t.err && "err")}>
-            {t.err ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}<span>{t.text}</span>
+            {t.err ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}<span>{t.text}</span>
+            {t.undo && <button className="undo" onClick={() => { t.undo!(); setToasts(x => x.filter(y => y.id !== t.id)); }}>Undo</button>}
           </div>
         ))}
       </div>
@@ -112,13 +113,38 @@ export function SkeletonList({ n = 3, lines = 2 }: { n?: number; lines?: number 
   return <>{Array.from({ length: n }).map((_, i) => <Skeleton key={i} lines={lines} />)}<span className="muted" style={{ position: "absolute", left: -9999 }}>Loading…</span></>;
 }
 
-export function Empty({ title, text, icon }: { title: string; text?: string; icon?: React.ReactNode }) {
+export function Empty({ title, text, icon, action, bare }: { title: string; text?: string; icon?: React.ReactNode; action?: React.ReactNode; bare?: boolean }) {
   return (
-    <div className="card empty">
-      <div className="ico">{icon ?? <Inbox size={26} />}</div>
-      <strong>{title}</strong>{text && <span>{text}</span>}
+    <div className={clsx("empty", !bare && "card")}>
+      <div className="ico">{icon ?? <Inbox size={20} strokeWidth={1.5} />}</div>
+      <strong>{title}</strong>{text && <span>{text}</span>}{action}
     </div>
   );
+}
+
+/** Right-hand side sheet for viewing/editing a record without leaving the list. */
+export function Sheet({ title, onClose, children, footer }: { title: React.ReactNode; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className="sheet-wrap" onMouseDown={onClose}>
+      <aside className="sheet" role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : "Details"} onMouseDown={e => e.stopPropagation()}>
+        <div className="sheet-h"><h3 style={{ flex: 1 }}>{title}</h3><button className="btn ghost sm icon" onClick={onClose} aria-label="Close"><span aria-hidden="true">✕</span></button></div>
+        <div className="sheet-b">{children}</div>
+        {footer && <div className="sheet-f">{footer}</div>}
+      </aside>
+    </div>
+  );
+}
+
+/** Initials avatar coloured from the primary scale. */
+export function Avatar({ name, lg }: { name?: string | null; lg?: boolean }) {
+  const n = String(name ?? "?");
+  const ini = n.replace(/^(Ms|Mr|Mrs|Miss|Dr)\.?\s+/i, "").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return <span className={clsx("avatar", lg && "lg", "t" + (1 + (h % 5)))} aria-hidden="true">{ini}</span>;
 }
 
 export function ErrorBox({ msg }: { msg?: string | null }) {
@@ -142,9 +168,12 @@ export const TOPIC: Record<string, string> = {
 export const URGENT = ["bullying", "health", "wellbeing"];
 export function TopicPill({ topic }: { topic: string }) {
   const urgent = URGENT.includes(topic);
-  return <span className={clsx("pill", urgent ? "red" : "teal")}>{urgent && "● "}{TOPIC[topic] ?? topic}</span>;
+  return urgent ? <span className="pill red">{TOPIC[topic] ?? topic}</span> : <span className="tag">{TOPIC[topic] ?? topic}</span>;
 }
+const STATUS_TONE: Record<string, string> = {
+  Confirmed: "green", Released: "green", Approved: "green", Requested: "amber", Pending: "amber", Draft: "grey",
+  Declined: "grey", Rejected: "grey", Closed: "grey", closed: "grey", Open: "teal", open: "teal", Urgent: "red", Booked: "green", Held: "amber",
+};
 export function StatusPill({ status }: { status: string }) {
-  const c = status === "Confirmed" ? "green" : status === "Requested" ? "amber" : status === "Declined" ? "grey" : "teal";
-  return <span className={clsx("pill", c)}>{status}</span>;
+  return <span className={clsx("pill", STATUS_TONE[status] ?? "teal")}>{status === "Pending" ? "Draft" : status === "open" ? "Open" : status === "closed" ? "Closed" : status}</span>;
 }
