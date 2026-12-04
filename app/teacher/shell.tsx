@@ -81,7 +81,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
   useEffect(() => { if (ready && path !== "/teacher/login") refreshCounts(); }, [ready, path, refreshCounts]);
 
-  const logout = async () => { await supabase.auth.signOut(); router.replace("/teacher/login"); };
+  const logout = async () => { await supabase.auth.signOut(); router.replace("/"); };
 
   if (path === "/teacher/login") return <UIProvider>{children}</UIProvider>;
   if (!ready) return (
