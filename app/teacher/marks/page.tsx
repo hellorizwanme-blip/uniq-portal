@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { ChevronDown, ChevronUp, Eye, EyeOff, ClipboardList } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { useTeacher } from "../shell";
 import { niceDate, useUI, SkeletonList, Skeleton, Empty, ErrorBox, PageHead } from "../ui";
 
 type Save = "wait" | "ok" | string;
 
 export default function Marks() {
   const { toast, confirm } = useUI();
+  const { canEdit, isClass, subjects } = useTeacher();
   const [tests, setTests] = useState<any[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [marks, setMarks] = useState<any[] | null>(null);
@@ -65,7 +67,7 @@ export default function Marks() {
 
   return (
     <>
-      <PageHead title="Marks" sub="Edit marks and remarks (saved when you leave a box). Release works per assessment, for every student at once." />
+      <PageHead title="Marks" sub={isClass ? "Edit marks and remarks (saved when you leave a box). Release works per assessment, for every student at once." : `You can edit and release marks for your own subjects (${subjects.join(", ")}). Other subjects are read-only.`} />
       <ErrorBox msg={err} />
       {tests === null ? <SkeletonList n={4} lines={1} /> : tests.length === 0 ? (
         <Empty icon={<ClipboardList size={26} />} title="No tests yet" />
@@ -73,6 +75,7 @@ export default function Marks() {
         const pill = t.r === t.n && t.n > 0 ? <span className="pill green">Released{t.at ? ` · ${niceDate(t.at, { day: "numeric", month: "short" })}` : ""}</span>
           : t.r > 0 ? <span className="pill amber">{t.r} of {t.n} released</span> : <span className="pill grey">Draft · not released</span>;
         const isOpen = open === t.assessment_id;
+        const mine = canEdit(t.subject_code);
         return (
           <div className="card tight" key={t.assessment_id} style={{ marginBottom: 8 }}>
             <div className="row">
@@ -84,9 +87,9 @@ export default function Marks() {
               {pill}
               <span className="grow" />
               <button className="btn sm" aria-expanded={isOpen} onClick={() => show(t.assessment_id)}>
-                {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {isOpen ? "Close" : "Edit marks"}
+                {isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />} {isOpen ? "Close" : mine ? "Edit marks" : "View marks"}
               </button>
-              {t.r < t.n
+              {!mine ? <span className="muted" style={{ fontSize: 12 }}>Read-only · not your subject</span> : t.r < t.n
                 ? <button className="btn sm primary" disabled={!!busy || (isOpen && anySaving)} onClick={() => release(t.assessment_id, true)}><Eye size={14} /> {busy === t.assessment_id ? "Releasing…" : `Release to ${t.n}`}</button>
                 : <button className="btn sm" disabled={!!busy || (isOpen && anySaving)} onClick={() => release(t.assessment_id, false)}><EyeOff size={14} /> {busy === t.assessment_id ? "Saving…" : "Unrelease"}</button>}
             </div>
@@ -103,7 +106,7 @@ export default function Marks() {
                             <td data-l="Marks" className={clsx("num", t.r < t.n && "draft")}>
                               <span className="cellwrap">
                                 <SavedTag s={saving[m.mark_id + "marks_obtained"]} />
-                                <input className="num" inputMode="decimal" aria-label={`Marks for ${m.student_name}`} defaultValue={m.marks_obtained ?? ""}
+                                <input className="num" inputMode="decimal" readOnly={!mine} aria-label={`Marks for ${m.student_name}`} defaultValue={m.marks_obtained ?? ""}
                                   onBlur={e => saveMark(m.mark_id, "marks_obtained", e.target.value, m.marks_obtained)} />
                                 <span className="muted">/ {m.total_marks}</span>
                               </span>
@@ -111,7 +114,7 @@ export default function Marks() {
                             <td data-l="Attendance"><span className={clsx("pill", /absent/i.test(m.attendance ?? "") ? "terra" : "grey")}>{m.attendance ?? "—"}</span></td>
                             <td data-l="Remark">
                               <span className="cellwrap" style={{ width: "100%" }}>
-                                <input dir="auto" aria-label={`Remark for ${m.student_name}`} defaultValue={m.remark ?? ""} style={{ minWidth: 160 }}
+                                <input dir="auto" readOnly={!mine} aria-label={`Remark for ${m.student_name}`} defaultValue={m.remark ?? ""} style={{ minWidth: 160 }}
                                   onBlur={e => saveMark(m.mark_id, "remark", e.target.value, m.remark)} />
                                 <SavedTag s={saving[m.mark_id + "remark"]} />
                               </span>

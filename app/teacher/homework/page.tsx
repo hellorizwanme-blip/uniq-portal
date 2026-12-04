@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Trash2, Megaphone, BookOpen, Plus } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { useTeacher } from "../shell";
 import { UText, todayPK, niceDate, useUI, SkeletonList, Empty, ErrorBox, PageHead, Sheet } from "../ui";
 
 const shift = (ymd: string, n: number) => {
@@ -26,6 +27,7 @@ export default function Homework() {
   const [nText, setNText] = useState("");
   const [nBusy, setNBusy] = useState(false);
   const router = useRouter();
+  const { canEdit } = useTeacher();
 
   useEffect(() => {
     const p = new URLSearchParams(location.search);
@@ -46,8 +48,8 @@ export default function Homework() {
     if (!sheet) return;
     setNRows(null);
     supabase.from("daily_diary").select("diary_id,period,subject_code,planned_topic,homework_given").eq("date", nDate).order("period")
-      .then(({ data }) => { setNRows(data ?? []); setNId(data?.[0]?.diary_id ?? ""); setNText(data?.[0]?.homework_given ?? ""); });
-  }, [sheet, nDate]);
+      .then(({ data }) => { const own = (data ?? []).filter(r => canEdit(r.subject_code)); setNRows(own); setNId(own[0]?.diary_id ?? ""); setNText(own[0]?.homework_given ?? ""); });
+  }, [sheet, nDate]); // eslint-disable-line react-hooks/exhaustive-deps
   async function saveNew() {
     if (!nId || nBusy) return;
     setNBusy(true);
@@ -168,7 +170,7 @@ export default function Homework() {
               <div>
                 <UText className="muted" text={r.planned_topic} />
                 <label className="field" style={{ margin: "6px 0 0" }}><span className="row">Homework <span className="grow" /><span className="saved" aria-live="polite">{saved[r.diary_id] ?? ""}</span></span>
-                  <textarea dir="auto" style={{ minHeight: 72 }} defaultValue={r.homework_given ?? ""}
+                  <textarea dir="auto" style={{ minHeight: 72 }} readOnly={!canEdit(r.subject_code)} title={canEdit(r.subject_code) ? undefined : "Read-only: not your subject"} defaultValue={r.homework_given ?? ""}
                     onBlur={e => e.target.value !== (r.homework_given ?? "") && saveHw(r.diary_id, e.target.value)} />
                 </label>
               </div>
@@ -209,9 +211,9 @@ export default function Homework() {
           <label className="field"><span>Date</span><input type="date" value={nDate} onChange={e => e.target.value && setNDate(e.target.value)} />
             <div className="help">Homework belongs to a diary period on this date.</div></label>
           <label className="field"><span>Period and subject</span>
-            {nRows === null ? <div className="sk" style={{ height: 32 }} /> : nRows.length === 0 ? <div className="field-err">No diary periods on {niceDate(nDate)}. Pick another date.</div> : (
+            {nRows === null ? <div className="sk" style={{ height: 32 }} /> : nRows.length === 0 ? <div className="field-err">No diary periods you can edit on {niceDate(nDate)}. Pick another date.</div> : (
               <select value={nId} onChange={e => { setNId(e.target.value); setNText(nRows.find(r => r.diary_id === e.target.value)?.homework_given ?? ""); }}>
-                {nRows.map(r => <option key={r.diary_id} value={r.diary_id}>Period {r.period} · {r.subject_code}{r.planned_topic ? ` · ${String(r.planned_topic).slice(0, 40)}` : ""}</option>)}
+                {nRows.filter(r => canEdit(r.subject_code)).map(r => <option key={r.diary_id} value={r.diary_id}>Period {r.period} · {r.subject_code}{r.planned_topic ? ` · ${String(r.planned_topic).slice(0, 40)}` : ""}</option>)}
               </select>)}
           </label>
           <label className="field"><span>Task (page and questions)</span>

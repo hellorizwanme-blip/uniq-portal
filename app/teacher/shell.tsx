@@ -11,10 +11,17 @@ import { supabase } from "@/lib/supabase";
 import { UIProvider } from "./ui";
 
 type Counts = { msgs: number; reports: number; meetings: number };
+type Teacher = { teacher_id: string; name: string; role?: string | null; subjects?: string | null };
 const CountsCtx = createContext<{ counts: Counts | null; refreshCounts: () => void; openPalette: () => void }>({
   counts: null, refreshCounts: () => {}, openPalette: () => {},
 });
 export const useCounts = () => useContext(CountsCtx);
+/** Signed-in teacher's role. Class teacher: everything. Subject teacher: own subjects only (the DB enforces this too). */
+const TeacherCtx = createContext<{ isClass: boolean; subjects: string[]; role: string; canEdit: (subject?: string | null) => boolean }>({
+  isClass: true, subjects: [], role: "", canEdit: () => true,
+});
+export const useTeacher = () => useContext(TeacherCtx);
+const CLASS_ONLY = ["/teacher/messages", "/teacher/reports"];
 
 type NavItem = { href: string; label: string; short: string; icon: any; badge?: keyof Counts; key: string; group: string };
 const NAV: NavItem[] = [
@@ -47,7 +54,7 @@ function useTheme() {
   return { theme, toggle };
 }
 
-function Profile({ name, onLogout, theme, toggleTheme }: { name?: string; onLogout: () => void; theme: string; toggleTheme: () => void }) {
+function Profile({ name, role, onLogout, theme, toggleTheme }: { name?: string; role?: string; onLogout: () => void; theme: string; toggleTheme: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -60,7 +67,7 @@ function Profile({ name, onLogout, theme, toggleTheme }: { name?: string; onLogo
     <div className="profile" ref={ref}>
       <button className="profile-btn" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)} aria-label={`Account: ${name ?? ""}`} data-tip={name}>
         <span className="avatar">{initialsOf(name)}</span>
-        <span className="pname"><b>{name}</b><span>Class teacher</span></span>
+        <span className="pname"><b>{name}</b><span>{role || "Teacher"}</span></span>
         <ChevronsUpDown size={14} aria-hidden="true" />
       </button>
       {open && (
@@ -79,7 +86,7 @@ function Profile({ name, onLogout, theme, toggleTheme }: { name?: string; onLogo
 
 /* ---------- command palette ---------- */
 type Cmd = { id: string; label: string; group: string; icon: any; hint?: string[]; run: () => void };
-function Palette({ onClose, go }: { onClose: () => void; go: (href: string) => void }) {
+function Palette({ onClose, go, nav }: { onClose: () => void; go: (href: string) => void; nav: NavItem[] }) {
   const [q, setQ] = useState("");
   const [i, setI] = useState(0);
   const [people, setPeople] = useState<Cmd[]>([]);
@@ -100,12 +107,12 @@ function Palette({ onClose, go }: { onClose: () => void; go: (href: string) => v
     })();
   }, [go]);
   const base: Cmd[] = useMemo(() => [
-    ...NAV.map(n => ({ id: n.href, label: `Go to ${n.label}`, group: "Pages", icon: n.icon, hint: ["G", n.key], run: () => go(n.href) })),
+    ...nav.map(n => ({ id: n.href, label: `Go to ${n.label}`, group: "Pages", icon: n.icon, hint: ["G", n.key], run: () => go(n.href) })),
     { id: "a1", label: "Add homework", group: "Actions", icon: Plus, hint: ["C"], run: () => go("/teacher/homework?new=1") },
     { id: "a2", label: "Release marks", group: "Actions", icon: Eye, run: () => go("/teacher/marks") },
     { id: "a3", label: "Open messages", group: "Actions", icon: MessageSquare, run: () => go("/teacher/messages") },
     { id: "a4", label: "Post a notice", group: "Actions", icon: Plus, run: () => go("/teacher/homework?notice=1") },
-  ], [go]);
+  ], [go, nav]);
   const items = useMemo(() => {
     const t = q.trim().toLowerCase();
     const all = t ? [...base, ...people] : base;
@@ -150,7 +157,7 @@ function Palette({ onClose, go }: { onClose: () => void; go: (href: string) => v
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const [teacher, setTeacher] = useState<{ teacher_id: string; name: string } | null>(null);
+  const [teacher, setTeacher] = useState<Teacher | null>(null);
   const [ready, setReady] = useState(false);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [mini, setMini] = useState(false);
@@ -167,7 +174,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.replace("/teacher/login"); return; }
-      const { data } = await supabase.from("teachers").select("teacher_id,name")
+      const { data } = await supabase.from("teachers").select("teacher_id,name,role,subjects")
         .eq("auth_user_id", session.user.id).maybeSingle();
       if (!data) { await supabase.auth.signOut(); router.replace("/teacher/login?e=notteacher"); return; }
       setTeacher(data); setReady(true);
@@ -228,6 +235,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     </div>
   );
 
+  const isClass = !teacher?.role || /^class teacher/i.test(teacher.role);
+  const subjects = String(teacher?.subjects ?? "").split(/[,\s]+/).map(s => s.trim().toUpperCase()).filter(Boolean);
+  const tctx = { isClass, subjects, role: teacher?.role ?? "", canEdit: (s?: string | null) => isClass || subjects.includes(String(s ?? "").toUpperCase()) };
+  const nav = NAV.filter(n => isClass || !CLASS_ONLY.includes(n.href));
   const isOn = (href: string) => href === "/teacher" ? path === "/teacher" : path.startsWith(href);
   const current = NAV.find(n => isOn(n.href));
   const badge = (k?: keyof Counts) => k && counts && counts[k] > 0
@@ -237,6 +248,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <UIProvider>
+      <TeacherCtx.Provider value={tctx}>
       <CountsCtx.Provider value={{ counts, refreshCounts, openPalette: () => setPalette(true) }}>
         <div className={clsx("app", mini && "mini", drawer && "drawer")}>
           {loading > 0 && <div className="progress" style={{ width: loading + "%", opacity: loading === 100 ? 0 : 1 }} aria-hidden="true" />}
@@ -244,13 +256,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <aside className="sidebar" aria-label="Main">
             <div className="ws" data-tip="Unique School System · Grade 4 · A">
               <span className="mark">Q</span>
-              <span className="ws-t"><b>Unique School System</b><span>Grade 4 · A</span></span>
+              <span className="ws-t"><b>Unique School System</b><span>Grade 4 · A{!isClass && subjects.length ? ` · ${subjects.join(", ")}` : ""}</span></span>
             </div>
             <button className="side-search" onClick={() => setPalette(true)} aria-label="Search (Ctrl+K)" data-tip="Search  ⌘K">
               <Search size={14} aria-hidden="true" /><span>Search</span><kbd>⌘K</kbd>
             </button>
             <nav>
-              {NAV.map(n => {
+              {nav.map(n => {
                 const head = n.group !== lastGroup ? <div className="navgroup" key={"g" + n.group}>{n.group}</div> : null;
                 lastGroup = n.group;
                 return [head,
@@ -261,7 +273,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               })}
             </nav>
             <div className="spacer" />
-            <Profile name={teacher?.name} onLogout={logout} theme={theme} toggleTheme={toggle} />
+            <Profile name={teacher?.name} role={teacher?.role ?? ""} onLogout={logout} theme={theme} toggleTheme={toggle} />
             <button className="navlink collapse-btn" style={{ border: 0, background: "none", font: "inherit", cursor: "pointer" }} onClick={toggleMini}
               aria-label={mini ? "Expand sidebar" : "Collapse sidebar"} data-tip={mini ? "Expand" : "Collapse"}>
               {mini ? <PanelLeftOpen size={16} strokeWidth={1.5} /> : <PanelLeftClose size={16} strokeWidth={1.5} />}<span className="lbl">Collapse</span>
@@ -281,19 +293,24 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                 <Search size={14} /> <span className="hide-sm">Search</span> <kbd className="hide-sm">/</kbd>
               </button>
             </header>
-            <div className={clsx("page", full && "full")}>{children}</div>
+            <div className={clsx("page", full && isClass && "full")}>
+              {!isClass && CLASS_ONLY.some(h => path.startsWith(h))
+                ? <div className="card empty"><strong>Only the class teacher can open this page</strong><span>Parent messages and reports go to the class teacher of Grade 4 · A.</span><Link href="/teacher" className="btn sm">Back to Today</Link></div>
+                : children}
+            </div>
           </main>
 
           <nav className="tabbar" aria-label="Main">
-            {NAV.filter(n => TABS.includes(n.href)).map(n => (
+            {nav.filter(n => TABS.includes(n.href)).map(n => (
               <Link key={n.href} href={n.href} className={clsx("tab", isOn(n.href) && "on")} aria-current={isOn(n.href) ? "page" : undefined}>
                 <n.icon size={20} strokeWidth={1.5} aria-hidden="true" />{n.short}{badge(n.badge)}
               </Link>
             ))}
           </nav>
-          {palette && <Palette onClose={() => setPalette(false)} go={go} />}
+          {palette && <Palette onClose={() => setPalette(false)} go={go} nav={nav} />}
         </div>
       </CountsCtx.Provider>
+      </TeacherCtx.Provider>
     </UIProvider>
   );
 }
