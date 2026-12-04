@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2E5E62">
+<meta name="theme-color" content="#4F46E5">
 <title>UniQ · Parent companion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{
---t700:#2E5E62;--t800:#24494C;--t500:#3F7377;--t100:#E3EEEE;--t50:#F1F6F6;
---cream:#F6F4EE;--sand:#FAEBCE;--sand-ink:#7A4B0C;--line:#E7E2D6;--line2:#E7E2D6;
---ink:#1F2A2B;--muted:#5F6A6B;--white:#fff;
+--t700:#4F46E5;--t800:#4338CA;--t500:#6366F1;--t100:#E0E7FF;--t50:#EEF2FF;
+--cream:#F7F7FC;--grad:linear-gradient(135deg,#4F46E5 0%,#7C3AED 100%);--grad-soft:linear-gradient(135deg,#EEF2FF 0%,#F5F3FF 100%);--glow:0 8px 20px -8px rgba(79,70,229,.55);--shc:0 1px 2px rgba(30,27,58,.04),0 6px 18px -6px rgba(30,27,58,.10);--sand:#FAEBCE;--sand-ink:#7A4B0C;--line:#E6E6F0;--line2:#E6E6F0;
+--ink:#1E1B3A;--muted:#6B6889;--white:#fff;
 --danger:#B13529;--danger-d:#8E291F;--danger-bg:#FEF6F4;
---src-bg:#F6F4EE;--src-ink:#4A5657;--ok:#2E7D4F;--ok-bg:#E6F3EA;--warn:#9A5B00;--warn-bg:#FCEFD6;--staff:#24494C;--staff-bg:#E3EEEE;
+--src-bg:#F7F7FC;--src-ink:#4B4867;--ok:#2E7D4F;--ok-bg:#E6F3EA;--warn:#9A5B00;--warn-bg:#FCEFD6;--staff:#4338CA;--staff-bg:#E0E7FF;
 --fs:15px;
 --body:Inter,"Noto Nastaliq Urdu",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 --display:Inter,system-ui,sans-serif;
@@ -259,16 +259,16 @@ body{background:var(--cream)}
 
 /* ===== UniQ design system layer (shared tokens with the portal; brand colours unchanged) ===== */
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-feature-settings:"cv11","ss01"}
-:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #5F8F92;border-radius:6px}
+:focus-visible{outline:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #818CF8;border-radius:6px}
 .btn{border-radius:6px;font-weight:500;border-width:1px;min-height:44px}
 .btn.l{min-height:44px}
-.btn.s{border-color:#D9D3C4;color:var(--ink)}
+.btn.s{border-color:#D4D4E4;color:var(--ink)}
 .logo{border-radius:8px;font-weight:600}
 .login h1,.center h2,.sheet h2{font-family:Inter,sans-serif;font-weight:600;letter-spacing:-.02em}
 .login h1{font-size:1.6rem}
 .card,.sidecard,.sub,.rc,.kidcard{border-radius:8px;border-color:var(--line);box-shadow:none}
 .phone,.pins input,.slot{border-width:1px;border-radius:6px}
-.phone span{background:#FBFAF7;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;border-right-width:1px}
+.phone span{background:#FAFAFF;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;border-right-width:1px}
 .pins input{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500}
 .notice,.calm,.tip,.keep{border-radius:8px}
 .hero{border-radius:8px;border:1px solid var(--line)}
@@ -280,11 +280,11 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 .row.u .bub{border-radius:12px;border-top-right-radius:4px;background:var(--t700)}
 .row .logo{width:28px;height:28px;border-radius:6px;font-size:13px}
 .typing{border-radius:12px;border-top-left-radius:4px;border-color:var(--line)}
-.dots i{width:6px;height:6px;background:#7C8382}
+.dots i{width:6px;height:6px;background:#807D9C}
 .src{border-radius:4px;background:#fff;border:1px solid var(--line);font-weight:500;font-size:.75rem;padding:2px 8px;color:var(--muted)}
 .pill{border-radius:4px;font-weight:500}
 .chip{border-radius:6px;border-color:var(--line);background:#fff;color:var(--ink);min-height:36px;font-size:.88rem;padding:0 12px}
-.chip:hover{border-color:#D9D3C4;background:#FBFAF7}
+.chip:hover{border-color:#D4D4E4;background:#FAFAFF}
 .kid{border-radius:6px}
 .comp textarea{border-radius:8px;border-width:1px;background:#fff}
 .sendb{border-radius:8px;width:44px;height:44px}
@@ -293,16 +293,16 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 .hdr{border-color:var(--line)}
 .ib{border-radius:6px}
 .sheet{border-radius:12px 12px 0 0}
-.seg{border-radius:6px;background:#EEEDE8}.seg button{border-radius:4px;font-weight:500}
+.seg{border-radius:6px;background:#EFEFF7}.seg button{border-radius:4px;font-weight:500}
 .slot b{border-radius:4px;font-family:"JetBrains Mono",ui-monospace,monospace}
 .star.on{color:#E0A64B}.star.on svg{fill:#E0A64B;stroke:#7A5414}
 .toast{border-radius:8px}
-.rc.safe{border-color:var(--line)}.rc.safe .top{background:#F1F6F6}
+.rc.safe{border-color:var(--line)}.rc.safe .top{background:#EEF2FF}
 .rc .top.sand{border-color:#F0D6A6}
 .av{font-weight:600}
 @media (min-width:960px){
 .panel{border-radius:12px;border-color:var(--line);box-shadow:none;background:#fff}
-.msgs{background:#FBFAF7}
+.msgs{background:#FAFAFF}
 .sidecard{border-radius:8px}
 .art q{font-family:Inter,sans-serif;font-style:normal;font-weight:500;letter-spacing:-.01em}
 .sheet{border-radius:12px}
@@ -313,7 +313,7 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 .upd .grp{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
 .upd .grp:first-of-type{margin-top:4px}
 .upd .it{border:1px solid var(--line2,#E4E9EB);border-radius:10px;padding:10px 12px;margin:0 0 8px;background:#fff}
-.upd .it b{display:block;font-size:.92rem;color:#14222D}
+.upd .it b{display:block;font-size:.92rem;color:#1E1B3A}
 .upd .it small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px}
 .upd .it p{margin:6px 0 0;font-size:.88rem;color:#2A3740;line-height:1.45;white-space:pre-wrap}
 .upd .it .q{color:var(--muted);font-style:italic}
@@ -323,6 +323,72 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 .upd .empty{color:var(--muted);font-size:.88rem;margin:0 0 6px}
 .upd .more{margin-top:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* ===== UniQ Indigo + Violet theme layer (visual only) ===== */
+@keyframes uq-up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes uq-pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes uq-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+body,.panel{background:radial-gradient(800px 480px at 100% -10%,rgba(124,58,237,.08),transparent 60%),radial-gradient(700px 460px at -10% 110%,rgba(79,70,229,.07),transparent 60%),var(--cream)}
+.logo{background:var(--grad);box-shadow:var(--glow)}
+.brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{transition:transform .14s,box-shadow .2s,background .2s}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn.p{background:var(--grad);box-shadow:var(--glow)}
+.btn.p:hover{box-shadow:0 12px 26px -10px rgba(79,70,229,.7);transform:translateY(-1px)}
+.btn.p:active{background:var(--grad)}
+.btn.s{border-color:#C7D2FE}
+.btn:disabled{box-shadow:none;background:#ECEBF3}
+.login>*,.center>*{animation:uq-up .5s cubic-bezier(.2,0,0,1) both}
+.login>*:nth-child(2),.center>*:nth-child(2){animation-delay:.06s}.login>*:nth-child(3),.center>*:nth-child(3){animation-delay:.12s}.login>*:nth-child(4),.center>*:nth-child(4){animation-delay:.18s}.login>*:nth-child(n+5),.center>*:nth-child(n+5){animation-delay:.24s}
+.login h1,.center h2,.sheet h2{background:linear-gradient(90deg,#1E1B3A,#4338CA);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{background:var(--grad-soft);box-shadow:var(--shc)}
+.hero svg,.art svg{animation:uq-float 6s ease-in-out infinite}
+.card{border-color:#E6E6F0;box-shadow:var(--shc);border-radius:20px}
+.phone,.pins input{transition:border-color .2s,box-shadow .2s}
+.phone:focus-within,.pins input:focus{box-shadow:0 0 0 4px rgba(99,102,241,.16)}
+.pins input.f{border-color:#6366F1;background:#F5F6FF}
+.badgeicon{background:var(--grad-soft);animation:uq-pop .5s both}
+.hdr{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.kid{background:var(--grad-soft);border-color:#E0E7FF}
+.av{background:linear-gradient(135deg,#EC4899,#F59E0B);color:#fff}
+.msgs{background:transparent}
+.row{animation:uq-pop .32s cubic-bezier(.2,0,0,1) both}
+.row.u{transform-origin:right bottom}.row.b{transform-origin:left bottom}
+.bub{box-shadow:var(--shc);border-color:#ECECF5}
+.row.u .bub{background:var(--grad);box-shadow:var(--glow)}
+.day{box-shadow:var(--shc)}
+.src{background:#EEF2FF;color:#4338CA}
+.sub,.rc,.typing{box-shadow:var(--shc);border-color:#ECECF5}
+.slot{transition:transform .15s,border-color .2s,box-shadow .2s}
+.slot:hover{transform:translateY(-2px);box-shadow:var(--shc)}
+.slot.on{background:var(--grad-soft);border-color:#6366F1}
+.slot.on b{background:var(--grad)}
+.star{transition:transform .15s}.star:hover{transform:scale(1.12)}
+.chip{transition:all .18s;background:#fff;border-color:#E0E7FF;color:#4338CA}
+.chip:hover{background:var(--grad-soft);border-color:#C7D2FE;transform:translateY(-1px)}
+.dock{background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 -8px 24px -16px rgba(30,27,58,.25)}
+.comp textarea{transition:border-color .2s,box-shadow .2s}
+.comp textarea:focus{box-shadow:0 0 0 4px rgba(99,102,241,.14)}
+.sendb{background:var(--grad);box-shadow:var(--glow);transition:transform .15s}
+.sendb:not(:disabled):hover{transform:scale(1.06)}.sendb:not(:disabled):active{transform:scale(.94)}
+.sendb:disabled{background:#D4D4E4;box-shadow:none}
+.seg button.on{color:#4338CA}
+.sheet{animation:uq-pop .28s cubic-bezier(.2,0,0,1) both}
+@keyframes uq-toast{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{background:#1E1B3A;animation:uq-toast .25s both}
+.pill.staff{background:#EEF2FF;color:#4338CA}
+.upd .it{border-radius:14px;box-shadow:var(--shc);animation:uq-up .35s both}
+.upd .it.new{border-color:#7C3AED;box-shadow:inset 3px 0 0 #7C3AED,var(--shc)}
+.ib{transition:background .15s}.ib:hover{background:#EEF2FF}
+@media (min-width:960px){
+.side{background:transparent}
+.sidecard,.kidcard{box-shadow:var(--shc);border-radius:18px!important}
+.chip{border-radius:999px}
+.comp textarea{border-radius:14px}
+.sendb{border-radius:14px}
+.sheet,.toast{border-radius:16px}
+}
+@media (prefers-reduced-motion:reduce){.row,.login>*,.center>*,.hero svg,.art svg,.upd .it{animation:none!important}}
 </style>
 </head>
 <body>
@@ -335,14 +401,14 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-featur
 <li><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Teacher-approved reports and meetings</li>
 <li><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg>Private: details hidden from the AI</li>
 <li><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Every answer shows its source</li></ul></div>
-<div class="art"><svg viewBox="0 0 360 170" aria-hidden="true"><rect x="20" y="146" width="320" height="18" fill="#E3EEEE"/><circle cx="62" cy="86" r="34" fill="#3F7377"/><circle cx="48" cy="104" r="22" fill="#2E5E62"/><rect x="56" y="104" width="7" height="44" fill="#8A5A3B"/><rect x="120" y="66" width="150" height="82" rx="3" fill="#C96E55"/><rect x="170" y="44" width="50" height="26" fill="#C96E55"/><circle cx="195" cy="57" r="8" fill="#fff"/><path d="M195 52v5h4" stroke="#14222D" stroke-width="1.6" fill="none"/><rect x="138" y="84" width="20" height="18" fill="#fff"/><rect x="232" y="84" width="20" height="18" fill="#fff"/><rect x="185" y="116" width="20" height="32" fill="#2E5E62"/><circle cx="300" cy="42" r="20" fill="#E8A33D"/></svg><q>Learning together, at school and at home.</q></div>
+<div class="art"><svg viewBox="0 0 360 170" aria-hidden="true"><rect x="20" y="146" width="320" height="18" fill="#E0E7FF"/><circle cx="62" cy="86" r="34" fill="#6366F1"/><circle cx="48" cy="104" r="22" fill="#4F46E5"/><rect x="56" y="104" width="7" height="44" fill="#8A5A3B"/><rect x="120" y="66" width="150" height="82" rx="3" fill="#C96E55"/><rect x="170" y="44" width="50" height="26" fill="#C96E55"/><circle cx="195" cy="57" r="8" fill="#fff"/><path d="M195 52v5h4" stroke="#1E1B3A" stroke-width="1.6" fill="none"/><rect x="138" y="84" width="20" height="18" fill="#fff"/><rect x="232" y="84" width="20" height="18" fill="#fff"/><rect x="185" y="116" width="20" height="32" fill="#4F46E5"/><circle cx="300" cy="42" r="20" fill="#E8A33D"/></svg><q>Learning together, at school and at home.</q></div>
 </aside>
 <main class="panel" id="panel">
 <section class="view" id="vLogin">
 <div class="login">
 <div class="brand"><div class="logo">Q</div><div><b>UniQ</b><small>by Unique School System</small></div></div>
 <div><h1>Assalam o Alaikum</h1><p class="lead">Homework, lessons and meetings for Grade 4A, one message away.</p></div>
-<div class="hero"><svg viewBox="0 0 340 150" aria-hidden="true"><rect width="340" height="150" fill="#F1F6F6"/><rect x="214" y="18" width="78" height="54" rx="4" fill="#163C44"/><circle cx="256" cy="44" r="12" fill="#F6E7C1"/><circle cx="262" cy="40" r="11" fill="#163C44"/><circle cx="232" cy="30" r="1.6" fill="#fff"/><circle cx="280" cy="60" r="1.4" fill="#fff"/><path d="M72 0v14" stroke="#14222D" stroke-width="2"/><path d="M58 26h28l-6-12H64z" fill="#E8A33D"/><circle cx="100" cy="66" r="20" fill="#3F7377"/><circle cx="100" cy="70" r="12" fill="#8A5A3B"/><path d="M70 120c0-22 13-34 30-34s30 12 30 34z" fill="#3F7377"/><path d="M86 120c0-15 6-24 14-24s14 9 14 24z" fill="#FAEBCE"/><circle cx="176" cy="82" r="11" fill="#8A5A3B"/><path d="M165 78a11 11 0 0 1 22 0z" fill="#14222D"/><path d="M158 120c0-16 8-24 18-24s18 8 18 24z" fill="#fff"/><path d="M170 100h12l-6 16z" fill="#2E5E62"/><rect x="136" y="96" width="14" height="24" rx="2" fill="#14222D"/><rect x="138" y="99" width="10" height="17" fill="#fff"/><rect x="222" y="108" width="34" height="8" fill="#fff"/><rect x="266" y="98" width="12" height="18" rx="2" fill="#fff" stroke="#C96E55" stroke-width="2"/><rect x="40" y="118" width="268" height="8" rx="2" fill="#C96E55"/><rect x="56" y="126" width="8" height="24" fill="#C96E55"/><rect x="284" y="126" width="8" height="24" fill="#C96E55"/></svg></div>
+<div class="hero"><svg viewBox="0 0 340 150" aria-hidden="true"><rect width="340" height="150" fill="#EEF2FF"/><rect x="214" y="18" width="78" height="54" rx="4" fill="#312E81"/><circle cx="256" cy="44" r="12" fill="#F6E7C1"/><circle cx="262" cy="40" r="11" fill="#312E81"/><circle cx="232" cy="30" r="1.6" fill="#fff"/><circle cx="280" cy="60" r="1.4" fill="#fff"/><path d="M72 0v14" stroke="#1E1B3A" stroke-width="2"/><path d="M58 26h28l-6-12H64z" fill="#E8A33D"/><circle cx="100" cy="66" r="20" fill="#6366F1"/><circle cx="100" cy="70" r="12" fill="#8A5A3B"/><path d="M70 120c0-22 13-34 30-34s30 12 30 34z" fill="#6366F1"/><path d="M86 120c0-15 6-24 14-24s14 9 14 24z" fill="#FAEBCE"/><circle cx="176" cy="82" r="11" fill="#8A5A3B"/><path d="M165 78a11 11 0 0 1 22 0z" fill="#1E1B3A"/><path d="M158 120c0-16 8-24 18-24s18 8 18 24z" fill="#fff"/><path d="M170 100h12l-6 16z" fill="#4F46E5"/><rect x="136" y="96" width="14" height="24" rx="2" fill="#1E1B3A"/><rect x="138" y="99" width="10" height="17" fill="#fff"/><rect x="222" y="108" width="34" height="8" fill="#fff"/><rect x="266" y="98" width="12" height="18" rx="2" fill="#fff" stroke="#C96E55" stroke-width="2"/><rect x="40" y="118" width="268" height="8" rx="2" fill="#C96E55"/><rect x="56" y="126" width="8" height="24" fill="#C96E55"/><rect x="284" y="126" width="8" height="24" fill="#C96E55"/></svg></div>
 <form class="card" id="loginForm" novalidate>
 <div class="notice" id="expired" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Your session ended. Please log in again.</span></div>
 <label class="lbl" for="phone" style="margin-top:2px">WhatsApp number registered with school</label>

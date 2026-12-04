@@ -1,0 +1,184 @@
+/* =====================================================================
+   UniQ · Indigo + Violet theme layer
+   Visual only: colours, depth, radius, motion. Loaded after globals.css.
+   No class names or markup changed, so behaviour is untouched.
+   ===================================================================== */
+
+/* ---------- page background ---------- */
+body {
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgba(124, 58, 237, .07), transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, rgba(79, 70, 229, .06), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+h1 { font-weight: 700; letter-spacing: -.02em; }
+::selection { background: color-mix(in srgb, var(--teal) 25%, transparent); }
+
+/* ---------- motion primitives ---------- */
+@keyframes uq-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes uq-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes uq-pop { from { opacity: 0; transform: translateY(6px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes uq-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes uq-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes uq-shine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+
+.page > * { animation: uq-up 420ms var(--ease) both; }
+.page > *:nth-child(2) { animation-delay: 50ms; }
+.page > *:nth-child(3) { animation-delay: 100ms; }
+.page > *:nth-child(4) { animation-delay: 150ms; }
+.page > *:nth-child(5) { animation-delay: 200ms; }
+.page > *:nth-child(n+6) { animation-delay: 250ms; }
+.page.full > * { animation: uq-in 300ms var(--ease) both; }
+
+.mini li, .citem, tbody tr, .tt li, .bars li { animation: uq-up 360ms var(--ease) both; }
+.mini li:nth-child(2), .citem:nth-child(2), tbody tr:nth-child(2), .bars li:nth-child(2) { animation-delay: 30ms; }
+.mini li:nth-child(3), .citem:nth-child(3), tbody tr:nth-child(3), .bars li:nth-child(3) { animation-delay: 60ms; }
+.mini li:nth-child(4), .citem:nth-child(4), tbody tr:nth-child(4), .bars li:nth-child(4) { animation-delay: 90ms; }
+.mini li:nth-child(5), .citem:nth-child(5), tbody tr:nth-child(5), .bars li:nth-child(5) { animation-delay: 120ms; }
+.mini li:nth-child(n+6), .citem:nth-child(n+6), tbody tr:nth-child(n+6), .bars li:nth-child(n+6) { animation-delay: 150ms; }
+
+/* ---------- brand mark ---------- */
+.mark { background: var(--grad); box-shadow: var(--glow); border-radius: 8px; font-weight: 700; }
+.mark.lg { border-radius: 12px; width: 44px; height: 44px; font-size: 21px; }
+.progress { background: var(--grad); height: 3px; }
+
+/* ---------- sidebar ---------- */
+.sidebar { background: color-mix(in srgb, var(--surface) 82%, transparent); backdrop-filter: blur(14px); padding: var(--s-3) var(--s-2); }
+.navlink { height: 36px; border-radius: 10px; position: relative; transition: background var(--d) var(--ease), color var(--d) var(--ease), transform var(--d) var(--ease); }
+.navlink:hover { transform: translateX(2px); }
+.navlink.on { background: var(--grad-soft); color: var(--teal-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--teal) 14%, transparent); }
+.navlink.on::before { content: ""; position: absolute; left: -8px; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--grad); }
+.app.mini .navlink.on::before { display: none; }
+.navlink.on svg { color: var(--teal); }
+.badge { border-radius: 999px; font-family: var(--font); font-weight: 600; }
+.navlink .badge:not(:empty) { background: var(--grad); color: #fff; }
+.side-search { height: 34px; border-radius: 10px; }
+.avatar { background: var(--grad); color: #fff; }
+.avatar.t1 { background: linear-gradient(135deg,#6366F1,#8B5CF6); color:#fff; }
+.avatar.t2 { background: linear-gradient(135deg,#EC4899,#F472B6); color:#fff; }
+.avatar.t3 { background: linear-gradient(135deg,#F59E0B,#FBBF24); color:#fff; }
+.avatar.t4 { background: linear-gradient(135deg,#10B981,#34D399); color:#fff; }
+.avatar.t5 { background: linear-gradient(135deg,#0EA5E9,#38BDF8); color:#fff; }
+.profile-btn { height: 44px; border-radius: 12px; }
+.profile-menu, .popover { border-radius: 14px; padding: 6px; }
+.menuitem { height: 34px; border-radius: 8px; }
+
+/* ---------- topbar ---------- */
+.topbar { height: 56px; background: color-mix(in srgb, var(--bg) 75%, transparent); backdrop-filter: saturate(1.6) blur(14px); }
+.pagehead h1 { font-size: 26px; background: linear-gradient(90deg, var(--ink) 0%, var(--teal-2) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- cards ---------- */
+.card, .tablewrap, .cal, .composer, .stats .stat { box-shadow: var(--sh-card); border-color: color-mix(in srgb, var(--border) 80%, transparent); }
+.card { border-radius: var(--r-card); transition: box-shadow var(--d) var(--ease), transform var(--d) var(--ease); }
+.card:hover { box-shadow: var(--sh-lift); }
+.section-h { font-weight: 600; }
+
+/* stat tiles become separate coloured cards */
+.stats { gap: 14px; border: 0; background: none; border-radius: 0; overflow: visible; }
+.stats .stat, .stats .stat:last-child { border: 1px solid var(--border); border-radius: var(--r-card); background: var(--surface); position: relative; overflow: hidden; transition: transform var(--d) var(--ease), box-shadow var(--d) var(--ease); }
+@media (max-width: 900px) { .stats .stat:nth-child(-n+2), .stats .stat:nth-child(2n) { border: 1px solid var(--border); } }
+.stats .stat::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--grad); }
+.stats .stat:nth-child(2)::after { background: linear-gradient(90deg,#EC4899,#F472B6); }
+.stats .stat:nth-child(3)::after { background: linear-gradient(90deg,#F59E0B,#FBBF24); }
+.stats .stat:nth-child(4)::after { background: linear-gradient(90deg,#10B981,#34D399); }
+a.stat:hover { transform: translateY(-3px); box-shadow: var(--sh-lift); background: var(--surface); }
+.stat-n { font-size: 30px; font-weight: 700; }
+
+/* ---------- buttons ---------- */
+.btn { height: 36px; padding: 0 14px; border-radius: 10px; font-weight: 600; transition: background var(--d) var(--ease), border-color var(--d) var(--ease), color var(--d) var(--ease), transform var(--d-fast) var(--ease), box-shadow var(--d) var(--ease); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn.sm { height: 30px; }
+.btn.lg { height: 42px; padding: 0 18px; }
+.btn.icon { width: 36px; } .btn.sm.icon { width: 30px; }
+.btn.primary { background: var(--grad); border-color: transparent; box-shadow: var(--glow); background-size: 150% 150%; }
+.btn.primary:hover:not(:disabled) { background: var(--grad); background-size: 150% 150%; background-position: 100% 50%; border-color: transparent; transform: translateY(-1px); box-shadow: 0 10px 24px -8px rgba(79,70,229,.6); }
+.btn.danger.solid { box-shadow: 0 6px 16px -6px rgba(180,35,24,.5); }
+.seg { border-radius: 12px; padding: 3px; }
+.seg button { border-radius: 9px; height: 30px; transition: background var(--d) var(--ease), color var(--d) var(--ease); }
+.seg button.on { color: var(--teal-2); box-shadow: 0 1px 3px rgba(30,27,58,.12); }
+.chip { border-radius: 999px; height: 30px; padding: 0 12px; transition: all var(--d) var(--ease); }
+.chip.on { background: var(--grad); color: #fff; border-color: transparent; box-shadow: var(--glow); }
+.chip.on .ct { color: rgba(255,255,255,.8); }
+
+/* ---------- forms ---------- */
+input, textarea, select { height: 38px; border-radius: 10px; padding: 0 12px; }
+textarea { padding: 10px 12px; }
+input:focus, textarea:focus, select:focus { border-color: var(--teal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--teal) 16%, transparent); }
+td input { height: 30px; }
+input[type="checkbox"], input[type="radio"] { height: auto; accent-color: var(--teal); }
+.composer { border-radius: var(--r-card); }
+
+/* ---------- pills / tags ---------- */
+.pill { border-radius: 999px; height: 22px; padding: 0 9px; font-weight: 600; }
+.pill.solid { background: var(--grad); }
+.tag { border-radius: 999px; }
+
+/* ---------- alerts / empty / skeleton ---------- */
+.alert { border-radius: 12px; animation: uq-pop 300ms var(--ease) both; }
+.empty .ico { color: var(--teal); background: var(--grad-soft); width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; animation: uq-float 4s ease-in-out infinite; }
+.sk { border-radius: 8px; background: linear-gradient(90deg, var(--n-100) 0%, color-mix(in srgb, var(--p-100) 70%, var(--n-50)) 50%, var(--n-100) 100%); background-size: 200% 100%; }
+
+/* ---------- overlays ---------- */
+.backdrop, .sheet-wrap, .cmdk-wrap, .scrim { background: rgba(19, 17, 38, .4); backdrop-filter: blur(4px); }
+.modal { animation: uq-pop 260ms var(--ease) both; border-radius: var(--r-modal); }
+.sheet { animation: slidein 300ms var(--ease) both; }
+.cmdk { animation: uq-pop 220ms var(--ease) both; border-radius: var(--r-modal); }
+.cmdk-i { border-radius: 10px; }
+.cmdk-i.on { background: var(--grad-soft); color: var(--teal-2); }
+.toast { border-radius: 14px; animation: uq-pop 300ms var(--ease) both; background: #1E1B3A; }
+.toast.err { background: #B42318; }
+.bulkbar { border-radius: 14px; background: #1E1B3A; }
+
+/* ---------- lists / inbox / table ---------- */
+.mini li:hover, .citem:hover, tbody tr:hover { background: var(--p-50); }
+.citem { transition: background var(--d) var(--ease); position: relative; }
+.citem.on { background: var(--grad-soft); }
+.citem.on::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--grad); }
+.msg { animation: uq-up 320ms var(--ease) both; }
+.bubble.mine { background: var(--grad-soft); }
+th { text-transform: uppercase; letter-spacing: .05em; font-size: 11px; font-weight: 600; }
+.tt li.now { background: var(--grad-soft); box-shadow: inset 3px 0 0 var(--teal); }
+
+/* ---------- meetings / insights ---------- */
+.slot { border-radius: 8px; transition: transform var(--d-fast) var(--ease); }
+.slot:hover { transform: translateY(-1px); }
+.slot.ok { background: var(--grad); border-color: transparent; }
+.bars .tr { height: 10px; border-radius: 999px; }
+.bars .fl { background: var(--grad); border-radius: 999px; transform-origin: left; animation: uq-grow 800ms var(--ease) both; }
+
+/* ---------- mobile tab bar ---------- */
+@media (max-width: 640px) {
+  .tabbar { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(14px); }
+  .tab { transition: color var(--d) var(--ease); }
+  .tab.on { color: var(--teal); }
+  .tab.on svg { transform: translateY(-2px); transition: transform var(--d) var(--ease); }
+  .tab .badge { background: var(--grad); }
+}
+
+/* ---------- login + welcome ---------- */
+.auth { background: var(--surface); }
+.auth-art { background: linear-gradient(140deg, #4F46E5 0%, #7C3AED 55%, #EC4899 130%) !important; position: relative; overflow: hidden; }
+.auth-art h2, [data-theme="dark"] .auth-art h2 { color: #fff !important; }
+.auth-art::before { content: ""; position: absolute; width: 420px; height: 420px; right: -120px; top: -120px; border-radius: 50%; background: rgba(255,255,255,.08); animation: uq-float 7s ease-in-out infinite; }
+.auth-art > * { position: relative; animation: uq-up 600ms var(--ease) both; }
+.auth-form .inner { animation: uq-up 500ms var(--ease) both; }
+.auth-form input, .auth-form .btn.primary { height: 44px; }
+
+.welcome { position: relative; overflow: hidden; background: radial-gradient(700px 420px at 15% 10%, rgba(99,102,241,.18), transparent 60%), radial-gradient(600px 400px at 90% 90%, rgba(236,72,153,.12), transparent 60%); }
+.welcome::before, .welcome::after { content: ""; position: absolute; border-radius: 50%; filter: blur(2px); animation: uq-float 8s ease-in-out infinite; z-index: 0; }
+.welcome::before { width: 220px; height: 220px; left: 6%; bottom: 10%; background: linear-gradient(135deg, rgba(99,102,241,.25), rgba(124,58,237,.12)); }
+.welcome::after { width: 140px; height: 140px; right: 10%; top: 12%; background: linear-gradient(135deg, rgba(236,72,153,.22), rgba(245,158,11,.12)); animation-delay: -3s; }
+.welcome .box { position: relative; z-index: 1; background: color-mix(in srgb, var(--surface) 85%, transparent); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 24px; padding: 32px; box-shadow: var(--sh-lift); animation: uq-pop 500ms var(--ease) both; }
+.welcome h1 { font-size: 28px !important; }
+.door { border-radius: 16px; padding: 18px; transition: transform var(--d) var(--ease), box-shadow var(--d) var(--ease), border-color var(--d) var(--ease); animation: uq-up 450ms var(--ease) both; }
+.door:nth-child(2) { animation-delay: 80ms; }
+.door:hover { transform: translateY(-3px); border-color: transparent; background: var(--surface); box-shadow: var(--sh-lift); }
+.door .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--grad); color: #fff; box-shadow: var(--glow); }
+.door:nth-child(2) .ic { background: linear-gradient(135deg, #EC4899, #F59E0B); box-shadow: 0 6px 18px -6px rgba(236,72,153,.5); }
+.door svg.arr { transition: transform var(--d) var(--ease); }
+.door:hover svg.arr { transform: translateX(4px); color: var(--teal); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page > *, .mini li, .citem, tbody tr, .bars li, .bars .fl, .msg, .door, .welcome .box, .welcome::before, .welcome::after, .empty .ico, .auth-art::before { animation: none !important; }
+}
