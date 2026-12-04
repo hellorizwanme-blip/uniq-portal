@@ -50,9 +50,13 @@ export default function Reports() {
         <article className="card" key={r.id} aria-labelledby={`r${r.id}`}>
           <div className="readable">
             <div className="card-head">
-              <h3 id={`r${r.id}`} style={{ fontSize: 18 }}>{r.child || "Unknown child"}</h3>
+              <h3 id={`r${r.id}`} style={{ fontSize: 18 }}>{r.child.includes(", ") ? `Family: ${r.child}` : r.child || "Unknown child"}</h3>
               <span className="pill amber">Waiting</span>
+              {r.child.includes(", ") && <span className="pill terra">More than one child</span>}
             </div>
+            {r.child.includes(", ") && (
+              <div className="alert info" style={{ marginBottom: 10 }}>This family has more than one child. Check that the report is about the right child before approving.</div>
+            )}
             <div className="muted" style={{ marginBottom: 12 }} title={fullTime(r.created_at)}>Family {r.family_id} · requested {ago(r.created_at)}</div>
             <label className="field"><span>Report text</span>
               <textarea dir="auto" className="report-text"
