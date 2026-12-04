@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E5F65">
+<title>UniQ · Parent companion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--t700:#1E5F65;--t800:#16484F;--t500:#2A8A8F;--t100:#D5EBE9;--t50:#EDF6F5;
+--cream:#F9F6EF;--sand:#FAEBCE;--sand-ink:#7A4B0C;--line:#E6E2D9;--line2:#EBE8E1;
+--ink:#14222D;--muted:#5B6670;--white:#fff;
+--danger:#B13529;--danger-d:#8E291F;--danger-bg:#FEF6F4;
+--src-bg:#E5EEF5;--src-ink:#2C5A80;--ok:#2E7D4F;--ok-bg:#E6F3EA;--warn:#9A5B00;--warn-bg:#FCEFD6;--staff:#6A3A8C;--staff-bg:#F1E9F7;
+--fs:16px;
+--body:Inter,"Noto Nastaliq Urdu",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+--display:Fraunces,Georgia,serif;
+}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+html,body{margin:0;height:100%}
+body{font:400 1rem/1.5 var(--body);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--t500);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app{height:100vh;height:100dvh;display:flex}
+.side{display:none}
+.panel{flex:1;min-width:0;display:flex;flex-direction:column;height:100%;background:var(--cream)}
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--t700);color:#fff;display:grid;place-items:center;font:700 18px/1 Inter,sans-serif;flex:none}
+.brand b{display:block;font:700 1.25rem/1.1 Inter,sans-serif;color:var(--t800)}
+.brand small{display:block;font-size:.8rem;color:var(--muted);line-height:1.2}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;border:1.5px solid transparent;font-weight:600;font-size:.95rem;text-decoration:none;transition:background .15s}
+.btn.l{min-height:52px;width:100%;font-size:1rem}
+.btn.p{background:var(--t700);color:#fff}.btn.p:active{background:var(--t800)}
+.btn.s{background:#fff;color:var(--t700);border-color:var(--t700)}.btn.s:active{background:var(--t100)}
+.btn.t{background:none;color:var(--t700)}.btn.t:active{background:var(--t100)}
+.btn.d{background:var(--danger);color:#fff}.btn.d:active{background:var(--danger-d)}
+.btn:disabled{background:#ECE9E2;color:#8A8F93;border-color:transparent;cursor:default}
+.btn.loading{pointer-events:none}
+.spin{width:18px;height:18px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.link{background:none;border:0;padding:6px 0;color:var(--t700);font-weight:600;font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+.login{overflow-y:auto;padding:16px 18px 20px;display:flex;flex-direction:column;gap:14px;max-width:480px;width:100%;margin:0 auto}
+.login>*{flex:none}
+.login h1{font:600 1.85rem/1.15 var(--display);color:var(--t800);margin:6px 0 0;letter-spacing:-.01em}
+.login .lead{margin:0;color:#3A4852}
+.hero{border-radius:20px;background:var(--t50);overflow:hidden;line-height:0}
+.hero svg{width:100%;height:auto}
+.card{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(20,34,45,.04)}
+.lbl{display:block;font-weight:600;font-size:.9rem;margin-bottom:8px}
+.phone{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;height:52px}
+.phone span{display:grid;place-items:center;padding:0 14px;background:var(--t50);font-weight:600;border-right:1.5px solid var(--line)}
+.phone input{flex:1;min-width:0;border:0;padding:0 14px;font-size:1.1rem;letter-spacing:.02em;outline:0;background:none}
+.phone:focus-within{border-color:var(--t500);box-shadow:0 0 0 3px var(--t100)}
+.phone.err{border-color:var(--danger)}
+.pinhead{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+.pinhead .lbl{margin:0}
+.show{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--t700);font-weight:600;font-size:.9rem;min-height:40px;padding:0 4px}
+.pins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.pins input{height:56px;width:100%;border:1.5px solid var(--line);border-radius:12px;text-align:center;font:600 1.4rem Inter,sans-serif;outline:0;background:#fff;-webkit-text-security:disc}
+.pins.shown input{-webkit-text-security:none}
+.pins input:focus{border-color:var(--t500);box-shadow:0 0 0 3px var(--t100)}
+.pins input.f{border-color:var(--t700)}
+.pins.err input{border-color:var(--danger);background:var(--danger-bg)}
+.ferr{display:flex;gap:6px;align-items:flex-start;color:var(--danger);font-weight:500;font-size:.88rem;margin-top:8px}
+.ferr svg{width:18px;height:18px;margin-top:1px}
+.notice{display:flex;gap:8px;align-items:flex-start;background:var(--sand);color:var(--sand-ink);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-top:12px}
+.login .btn.l{margin-top:16px}
+.links{display:flex;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.foot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.82rem;color:var(--muted);margin-top:auto;padding-top:6px}
+.foot svg{width:16px;height:16px}
+.center{flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 24px;gap:12px;max-width:440px;margin:0 auto;width:100%}
+.center h2{font:600 1.6rem/1.2 var(--display);color:var(--t800);margin:4px 0 0}
+.center p{margin:0;color:#3A4852}
+.badgeicon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--t50);color:var(--t700)}
+.badgeicon svg{width:30px;height:30px}
+.badgeicon.r{background:var(--danger-bg);color:var(--danger)}
+.clock{font:600 2.6rem/1 Inter,sans-serif;color:var(--t800);font-variant-numeric:tabular-nums;margin:4px 0}
+.center .btn{width:100%}
+.hdr{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#fff;border-bottom:1px solid var(--line2)}
+.kid{display:flex;align-items:center;gap:8px;background:var(--cream);border:1px solid var(--line2);border-radius:999px;padding:4px 14px 4px 4px;font-weight:600;min-height:40px;max-width:60vw}
+.kid span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:32px;height:32px;border-radius:50%;background:var(--sand);color:var(--sand-ink);display:grid;place-items:center;font:700 .75rem Inter,sans-serif;flex:none}
+.av.lg{width:52px;height:52px;font-size:1rem}
+.hdr h1{display:none}
+.hdr .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:none;display:grid;place-items:center;color:var(--t800)}
+.ib:active{background:var(--t50)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem;background:#EFEDE7;color:#4A5157;white-space:nowrap}
+.pill svg{width:14px;height:14px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.staff{background:var(--staff-bg);color:var(--staff)}.pill.lock{background:var(--danger-bg);color:var(--danger)}
+.hdr .pill{display:none}
+.offline{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--ink);color:#fff;font-size:.88rem;padding:8px 12px}
+.offline svg{width:16px;height:16px}
+.msgs{flex:1;min-height:0;overflow-y:auto;background:var(--t50);padding:16px 12px 12px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+.day{align-self:center;background:#fff;border:1px solid var(--line2);border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:500;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:flex-start;max-width:100%}
+.row.b{padding-right:20px}
+.row.u{justify-content:flex-end;padding-left:44px}
+.row .logo{width:32px;height:32px;border-radius:9px;font-size:15px;margin-top:2px}
+.stack{display:flex;flex-direction:column;gap:8px;min-width:0;max-width:560px;flex:1}
+.row.u .stack{align-items:flex-end;flex:none;max-width:100%}
+.bub{background:#fff;border:1px solid var(--line2);border-radius:18px;border-top-left-radius:6px;padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere;align-self:flex-start;max-width:100%}
+.bub strong{font-weight:600}
+.row.u .bub{background:var(--t700);color:#fff;border:0;border-radius:18px;border-top-right-radius:6px;align-self:flex-end}
+.ur-line{display:block;font-family:"Noto Nastaliq Urdu",Inter,serif;line-height:2.2;text-align:start}.ur{font-family:"Noto Nastaliq Urdu",Inter,serif;line-height:1.9}.ur-block{display:block;text-align:start}
+.meta{font-size:.75rem;color:var(--muted);padding:0 4px}
+.row.u .meta{text-align:right}
+.pend{opacity:.7}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;white-space:normal}
+.src{display:inline-flex;align-items:center;gap:6px;background:var(--src-bg);color:var(--src-ink);border-radius:999px;padding:4px 12px;font-weight:600;font-size:.8rem;line-height:1.3}
+.src svg{width:14px;height:14px}
+.sub{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:12px 15px;align-self:stretch}
+.sub h3{margin:0 0 8px;font-size:.92rem;font-weight:600;color:#3A4852}
+.stars{display:flex;gap:4px}
+.star{width:48px;height:52px;border:0;background:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#8A8F93;padding:0}
+.star svg{width:28px;height:28px;stroke-width:1.5}
+.star small{font-size:.7rem;font-weight:600}
+.star:active{background:var(--t50)}
+.star.on{color:#D98A16}.star.on svg{fill:#F0A83A;stroke:#C57A0E}
+.stars.done .star{cursor:default}
+.thanks{font-size:.85rem;color:var(--ok);font-weight:500;margin-top:4px}
+.slots{display:flex;flex-direction:column;gap:8px;white-space:normal}
+.slot{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:14px;background:#fff;text-align:left;font-weight:500}
+.slot b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--t50);color:var(--t800);font-weight:700;flex:none}
+.slot:hover{border-color:var(--t500)}
+.slot.on{border-color:var(--t700);background:var(--t50)}
+.slot.on b{background:var(--t700);color:#fff}
+.slots.done .slot:not(.on){opacity:.45}
+.slots.done .slot{cursor:default}
+.hint{font-size:.8rem;color:var(--muted);margin-top:8px}
+.rc{background:#fff;border:1px solid var(--line2);border-radius:18px;overflow:hidden;align-self:stretch}
+.rc .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 15px;border-bottom:1px solid var(--line2)}
+.rc .top b{font-weight:600;font-size:1rem}
+.rc .bd{padding:12px 15px;display:flex;flex-direction:column;gap:10px}
+.kv{display:grid;grid-template-columns:72px 1fr;gap:4px 10px;font-size:.95rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.step{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:.75rem;font-weight:600}
+.step div{border-top:3px solid #E3E0D8;padding-top:5px;color:#7A8086}
+.step .d{border-color:var(--ok);color:var(--ok)}.step .a{border-color:#C57A0E;color:var(--warn)}
+.teacher{display:flex;align-items:center;gap:10px;font-size:.88rem;color:#3A4852}
+.teacher .av{background:var(--t100);color:var(--t800)}
+.lead2{margin:0;color:var(--ink)}
+.bub2{white-space:pre-wrap;overflow-wrap:anywhere}
+.calm{display:flex;gap:8px;align-items:flex-start;background:var(--t50);border-radius:12px;padding:10px 12px;font-size:.92rem;color:#2A3740}
+.calm svg{width:18px;height:18px;margin-top:2px;color:var(--t700)}
+.calm a{color:var(--t800);font-weight:700}
+.ur2{margin:0;font-size:.85rem;color:var(--muted)}
+.rc.safe{border-color:#DCCDEA}
+.rc.safe .top{background:#FAF6FD}
+.rc .top b{flex:1;min-width:0}
+.rc .top.sand{background:var(--sand);justify-content:flex-start;gap:10px;border-color:#F1DDB4}
+.rc .top.sand svg{color:var(--sand-ink)}
+.rc .top.sand small{margin-left:auto;font-size:.75rem;color:var(--sand-ink);white-space:nowrap}
+.dh{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:none;margin-top:2px}
+.dl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dl li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.dl li b{font-weight:600}
+.dl li .pill{margin-left:auto}
+.urx{font-family:"Noto Nastaliq Urdu",Inter,serif;line-height:2}
+table.mk{width:100%;border-collapse:collapse;font-size:.95rem}
+table.mk th{text-align:left;font-size:.8rem;color:var(--muted);font-weight:600;padding:4px 0;border-bottom:1px solid var(--line2)}
+table.mk th:last-child,table.mk td:last-child{text-align:right;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}
+table.mk .mkd{display:block;font-size:.75rem;color:var(--muted)}
+table.mk td{padding:8px 0;border-bottom:1px solid var(--line2)}
+.errc{border-color:#F0C9C2;background:var(--danger-bg)}
+.errc .top{border-color:#F0C9C2}
+.typing{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line2);border-radius:18px;border-top-left-radius:6px;padding:12px 15px;color:var(--muted);font-size:.9rem}
+.dots{display:flex;gap:4px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--t500);opacity:.3;animation:bl 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{30%{opacity:1}}
+.dock{background:#fff;border-top:1px solid var(--line2);padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.kidbar{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.kidbar::-webkit-scrollbar{display:none}.kblab{font-size:.8rem;font-weight:600;color:var(--muted);flex:none}.kchip{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 6px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:.9rem;color:var(--ink)}.kchip:not(:has(.av)){padding-left:14px}.kchip.on{border-color:var(--t700);background:var(--t700);color:#fff}.kchip.on .av{background:#fff;color:var(--t800)}.av.sm{width:28px;height:28px;font-size:.68rem}.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--t100);background:var(--t50);color:var(--t800);font-weight:500;font-size:.92rem;white-space:nowrap}
+.chip:active{background:var(--t100)}
+.comp{display:flex;gap:10px;align-items:flex-end}
+.comp textarea{flex:1;min-width:0;min-height:48px;max-height:132px;resize:none;border:1.5px solid var(--line);border-radius:24px;background:var(--cream);padding:12px 18px;font-size:1rem;line-height:1.4;outline:0}
+.comp textarea:focus{border-color:var(--t500);background:#fff}
+.sendb{width:48px;height:48px;border-radius:50%;border:0;background:var(--t700);color:#fff;display:grid;place-items:center;flex:none}
+.sendb:disabled{background:#C9CFCF}
+.scrim{position:fixed;inset:0;background:rgba(20,34,45,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:10px 20px 20px;padding-bottom:max(20px,env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(20,34,45,.18);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.handle{width:40px;height:4px;border-radius:4px;background:#DDD9D0;margin:0 auto 14px}
+.sheet h2{font:600 1.6rem/1.2 var(--display);color:var(--t800);margin:0 0 14px}
+.sheet h3{font-size:1rem;margin:0 0 2px}
+.sheet p{margin:0}
+.pts{display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
+.pt{display:flex;gap:14px}
+.pt .ic{width:44px;height:44px;border-radius:12px;background:var(--t50);color:var(--t700);display:grid;place-items:center;flex:none}
+.pt p{color:#3A4852;font-size:.95rem}
+.tip{background:var(--cream);border:1px solid var(--line2);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-bottom:16px}
+.sheet .btn.t{width:100%;margin-top:6px}
+.kidcard{display:flex;align-items:center;gap:12px;background:var(--cream);border-radius:16px;padding:12px}
+.kidcard b{display:block}
+.kidcard small{color:var(--muted)}
+.sec{font-weight:600;font-size:.88rem;margin:16px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--t50);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:none;font-weight:600;color:#3A4852}
+.seg button.on{background:#fff;color:var(--t800);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mlist{display:flex;flex-direction:column;margin-top:12px}
+.mi{display:flex;align-items:center;gap:14px;min-height:56px;border:0;border-bottom:1px solid var(--line2);background:none;text-align:left;font-weight:500;font-size:1rem;padding:0 4px}
+.mi span{flex:1}
+.mi .chev{width:18px;height:18px;color:#9AA0A4}
+.mi.r{color:var(--danger)}
+.ver{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted);margin-top:14px}
+.who{display:flex;flex-direction:column;gap:12px;margin:8px 0 18px}
+.who div{border-left:3px solid var(--t100);padding-left:12px}
+.who b{display:block;font-size:.95rem}
+.who span{color:#3A4852;font-size:.92rem}
+.ul{margin:0 0 14px;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.keep{background:var(--t50);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-bottom:10px}
+.warn{color:var(--danger);font-weight:600;margin:0 0 16px!important}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-size:.92rem;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:90vw;animation:fade .2s}
+@media (min-width:960px){
+body{background:var(--cream)}
+.app{max-width:1280px;margin:0 auto;padding:28px 32px;gap:32px}
+.side{display:flex;flex-direction:column;gap:16px;width:360px;flex:none;overflow-y:auto}
+.side .brand{margin-bottom:6px}
+.side .logo{width:44px;height:44px;font-size:22px;border-radius:12px}
+.side .brand b{font-size:1.5rem}
+.sidecard{background:#fff;border:1px solid var(--line2);border-radius:18px;padding:16px 18px}
+.sidekid{display:flex;align-items:center;gap:14px}
+.sidekid b{display:block;font-size:1.1rem}
+.sidekid small{color:var(--muted)}
+.trust h3{font-size:.88rem;margin:0 0 10px;color:#3A4852}
+.trust li{display:flex;gap:10px;align-items:center;margin:8px 0;color:#2A3740}
+.trust ul{list-style:none;margin:0;padding:0}
+.trust svg{color:var(--t700)}
+.art{margin-top:auto}
+.art svg{width:100%;height:auto;display:block}
+.art q{display:block;font:italic 600 1.05rem/1.4 var(--display);color:var(--t800);margin-top:10px}
+.panel{background:#fff;border:1px solid var(--line2);border-radius:24px;overflow:hidden;box-shadow:0 8px 30px rgba(20,34,45,.06)}
+.hdr{padding:14px 20px}
+.hdr .kid{display:none}
+.hdr h1{display:block;margin:0;font-size:1.15rem;font-weight:600}
+.hdr .pill{display:inline-flex}
+.hdr .logo{display:none}
+.msgs{padding:24px 28px}
+.dock{padding:14px 24px 18px}
+.login{margin:auto;max-width:460px;padding:32px;flex:none}
+.login>.brand,.login .hero{display:none}
+.scrim{align-items:center}
+.sheet{border-radius:24px;max-height:86vh}
+.toast{bottom:40px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<aside class="side" aria-hidden="false">
+<div class="brand"><div class="logo">Q</div><div><b>UniQ</b><small>by Unique School System</small></div></div>
+<div class="sidecard sidekid" id="sideKid" hidden><div class="av lg" id="sideAv">AA</div><div><b id="sideName"></b><small>Grade 4A · Unique School System</small></div></div>
+<div class="sidecard trust"><h3>Why parents trust UniQ</h3><ul>
+<li><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Teacher-approved reports and meetings</li>
+<li><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg>Private: details hidden from the AI</li>
+<li><svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Every answer shows its source</li></ul></div>
+<div class="art"><svg viewBox="0 0 360 170" aria-hidden="true"><rect x="20" y="146" width="320" height="18" fill="#D5EBE9"/><circle cx="62" cy="86" r="34" fill="#2A8A8F"/><circle cx="48" cy="104" r="22" fill="#1E5F65"/><rect x="56" y="104" width="7" height="44" fill="#8A5A3B"/><rect x="120" y="66" width="150" height="82" rx="3" fill="#C96E55"/><rect x="170" y="44" width="50" height="26" fill="#C96E55"/><circle cx="195" cy="57" r="8" fill="#fff"/><path d="M195 52v5h4" stroke="#14222D" stroke-width="1.6" fill="none"/><rect x="138" y="84" width="20" height="18" fill="#fff"/><rect x="232" y="84" width="20" height="18" fill="#fff"/><rect x="185" y="116" width="20" height="32" fill="#1E5F65"/><circle cx="300" cy="42" r="20" fill="#E8A33D"/></svg><q>Learning together, at school and at home.</q></div>
+</aside>
+<main class="panel" id="panel">
+<section class="view" id="vLogin">
+<div class="login">
+<div class="brand"><div class="logo">Q</div><div><b>UniQ</b><small>by Unique School System</small></div></div>
+<div><h1>Assalam o Alaikum 👋</h1><p class="lead">Homework, lessons and meetings for Grade 4A, one message away.</p></div>
+<div class="hero"><svg viewBox="0 0 340 150" aria-hidden="true"><rect width="340" height="150" fill="#EDF6F5"/><rect x="214" y="18" width="78" height="54" rx="4" fill="#163C44"/><circle cx="256" cy="44" r="12" fill="#F6E7C1"/><circle cx="262" cy="40" r="11" fill="#163C44"/><circle cx="232" cy="30" r="1.6" fill="#fff"/><circle cx="280" cy="60" r="1.4" fill="#fff"/><path d="M72 0v14" stroke="#14222D" stroke-width="2"/><path d="M58 26h28l-6-12H64z" fill="#E8A33D"/><circle cx="100" cy="66" r="20" fill="#2A8A8F"/><circle cx="100" cy="70" r="12" fill="#8A5A3B"/><path d="M70 120c0-22 13-34 30-34s30 12 30 34z" fill="#2A8A8F"/><path d="M86 120c0-15 6-24 14-24s14 9 14 24z" fill="#FAEBCE"/><circle cx="176" cy="82" r="11" fill="#8A5A3B"/><path d="M165 78a11 11 0 0 1 22 0z" fill="#14222D"/><path d="M158 120c0-16 8-24 18-24s18 8 18 24z" fill="#fff"/><path d="M170 100h12l-6 16z" fill="#1E5F65"/><rect x="136" y="96" width="14" height="24" rx="2" fill="#14222D"/><rect x="138" y="99" width="10" height="17" fill="#fff"/><rect x="222" y="108" width="34" height="8" fill="#fff"/><rect x="266" y="98" width="12" height="18" rx="2" fill="#fff" stroke="#C96E55" stroke-width="2"/><rect x="40" y="118" width="268" height="8" rx="2" fill="#C96E55"/><rect x="56" y="126" width="8" height="24" fill="#C96E55"/><rect x="284" y="126" width="8" height="24" fill="#C96E55"/></svg></div>
+<form class="card" id="loginForm" novalidate>
+<div class="notice" id="expired" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Your session ended. Please log in again.</span></div>
+<label class="lbl" for="phone" style="margin-top:2px">WhatsApp number registered with school</label>
+<div class="phone" id="phoneBox"><span>+92</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="13" aria-describedby="loginErr"></div>
+<div class="pinhead"><span class="lbl" id="pinLbl">4-digit PIN</span><button type="button" class="show" id="showPin" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Show</span></button></div>
+<div class="pins" id="pins" role="group" aria-labelledby="pinLbl">
+<input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 1"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 2"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 3"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 4">
+</div>
+<div class="ferr" id="loginErr" role="alert" hidden></div>
+<button class="btn p l" id="loginBtn" type="submit">Continue</button>
+<div class="links"><button type="button" class="link" id="forgot">Forgot PIN? Call office</button><button type="button" class="link" id="whatIs">What is UniQ?</button></div>
+<div class="links" style="justify-content:center"><a class="link" href="/">← Not a parent? Back to start</a></div>
+</form>
+<div class="foot"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg>Private · Teacher-approved · Sources shown</div>
+</div>
+</section>
+<section class="view" id="vLocked" hidden>
+<div class="center">
+<div class="badgeicon r"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+<h2>Please try again later</h2>
+<p>That PIN didn't match 3 times, so we've paused login to keep your child's information safe.</p>
+<p style="margin-top:8px;font-weight:600">Try again in</p>
+<div class="clock" id="clock">30:00</div>
+<button class="btn p l" id="lockBack" disabled>Back to login</button>
+<p style="font-size:.9rem;color:var(--muted)">Forgot your PIN? The school office can reset it.</p>
+</div>
+</section>
+<section class="view" id="vDeleted" hidden>
+<div class="center">
+<div class="badgeicon"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></div>
+<h2>Your data has been deleted</h2>
+<p>UniQ no longer holds your chats, ratings or settings. You can log in again any time.</p>
+<button class="btn p l" id="backStart" style="margin-top:12px">Back to start</button>
+</div>
+</section>
+<section class="view" id="vChat" hidden>
+<header class="hdr">
+<div class="logo">Q</div>
+<button class="kid" id="kidBtn" type="button" aria-label="Child and settings"><span class="av" id="kidAv">AA</span><span id="kidName">Child · 4A</span></button>
+<h1 id="chatTitle">Chat about your child</h1>
+<div class="sp"></div>
+<span class="pill">Pilot</span>
+<button class="ib" id="privBtn" type="button" aria-label="Privacy and data"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg></button>
+<button class="ib" id="menuBtn" type="button" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+<div class="offline" id="offline" role="status" hidden><svg class="i" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.9a10 10 0 0 1 5.2-2.7M16.8 11.1A10 10 0 0 1 19 12.9M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg>You're offline. Messages will send when you reconnect.</div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="dock">
+<div class="kidbar" id="kidbar" role="group" aria-label="Which child are you asking about" hidden></div>
+<div class="chips" id="chips" role="list"></div>
+<form class="comp" id="comp"><label class="sr" for="inp">Message</label><textarea id="inp" rows="1" dir="auto" placeholder="Ask about homework, lessons or meetings…"></textarea><button class="sendb" id="sendBtn" type="submit" aria-label="Send"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</div>
+</section>
+</main>
+</div>
+<template id="tConsent">
+<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cT">
+<div class="handle"></div><h2 id="cT">Before we start</h2>
+<div class="pts">
+<div class="pt"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div><div><h3>You are chatting with an AI</h3><p>UniQ answers from 4A's own lesson plans and diary, and shows the source every time.</p></div></div>
+<div class="pt"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div><h3>Personal details are hidden</h3><p>Names, numbers and PINs are removed before the AI sees your message.</p></div></div>
+<div class="pt"><div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 11l2 2 4-4"/></svg></div><div><h3>Teachers approve the important things</h3><p>Learning reports and meetings are released only after the class teacher approves.</p></div></div>
+</div>
+<div class="tip">Type <b>/stop</b> or use Menu → Delete my data at any time. This is a pilot run with the school; chats are logged with personal details masked.</div>
+<button class="btn p l" data-a="agree">I understand, continue</button>
+<button class="btn t" data-a="close">Not now</button>
+</div></div>
+</template>
+<template id="tMenu">
+<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+<div class="handle"></div>
+<div class="kidcard"><div class="av lg" data-k="av"></div><div><b data-k="name"></b><small>Grade 4A · Unique School System</small></div></div>
+<div class="sec">Text size</div>
+<div class="seg" data-k="size"><button data-s="16">A</button><button data-s="18">A+</button><button data-s="20">A++</button></div>
+<div class="mlist">
+<button class="mi" data-a="privacy"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg><span>Privacy &amp; data</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+<button class="mi" data-a="about"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg><span>Help &amp; FAQ</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+<button class="mi" data-a="logout"><svg class="i" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span>Log out</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+<button class="mi r" data-a="delete"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Delete my data</span><svg class="i chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+</div>
+<div class="ver"><span>UniQ v0.2</span><span class="pill">Pilot</span></div>
+</div></div>
+</template>
+<template id="tPrivacy">
+<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pT">
+<div class="handle"></div><h2 id="pT">Privacy &amp; data</h2>
+<h3>What UniQ keeps</h3><p style="color:#3A4852">Your chats, ratings and settings. Names, numbers and PINs are hidden before the AI sees anything.</p>
+<h3 style="margin-top:16px">Who decides what</h3>
+<div class="who">
+<div><b>AI alone</b><span>Answers about lessons, homework and notices.</span></div>
+<div><b>AI + staff notified</b><span>Concerns are logged and staff are told straight away.</span></div>
+<div><b>AI proposes, teacher approves</b><span>Learning reports and meeting bookings.</span></div>
+<div><b>Humans only</b><span>Health advice, labelling a child, checking identity.</span></div>
+</div>
+<button class="btn d l" data-a="delete" data-k="del">Delete my data</button>
+<button class="btn t" data-a="close">Close</button>
+</div></div>
+</template>
+<template id="tDelete">
+<div class="scrim"><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="dT">
+<div class="handle"></div><h2 id="dT">Delete your data?</h2>
+<ul class="ul"><li>Your UniQ chat history and ratings</li><li>Your text-size settings</li><li>You'll be logged out of UniQ</li></ul>
+<div class="keep">Your child's school records, such as marks and the class diary, stay with the school.</div>
+<p class="warn">This can't be undone.</p>
+<button class="btn d l" data-a="confirm">Yes, delete my data</button>
+<button class="btn t" data-a="close">Cancel</button>
+</div></div>
+</template>
+<template id="tInfo">
+<div class="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iT">
+<div class="handle"></div><h2 id="iT"></h2><div data-k="body" style="color:#3A4852;display:flex;flex-direction:column;gap:10px"></div>
+<button class="btn p l" data-a="close" style="margin-top:18px">OK</button>
+</div></div>
+</template>
+<script>
+(function(){
+"use strict";
+var CHAT_URL="/api/chat";
+var TIMEOUT=90000;
+var SUGGEST=["Give me today's digest","What homework is due this week?","Aaj kya parhaya?","Help me explain fractions","I want to book a meeting","Can I get a learning report?"];
+var M={};var S={get:function(k){try{return localStorage.getItem(k)}catch(e){return k in M?M[k]:null}},set:function(k,v){M[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}},del:function(k){delete M[k];try{localStorage.removeItem(k)}catch(e){}}};
+function newId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():"u-"+Date.now().toString(36)+Math.random().toString(36).slice(2)}
+var sid=S.get("uniq_session")||newId();S.set("uniq_session",sid);
+var hist=[];try{hist=JSON.parse(S.get("uniq_history")||"[]")}catch(e){hist=[]}
+var child=S.get("uniq_child")||"";
+var busy=false,queue=[],loggingOut=false;
+function kids(){return String(child||"").split(/\s*(?:,|\band\b|&)\s*/).map(function(x){return x.trim()}).filter(Boolean)}
+var focusKid=S.get("uniq_focus")||"";
+function kname(k){var ks=kids(),f=first(k);return ks.filter(function(x){return first(x)===f}).length>1?k:f}
+var $=function(id){return document.getElementById(id)};
+var msgs=$("msgs"),inp=$("inp"),sendBtn=$("sendBtn");
+var ICON={
+q:'<div class="logo" aria-hidden="true">Q</div>',
+book:'<svg class="i" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+star:'<svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+alert:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+phone:'<svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+lock:'<svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+shield:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg>',
+sun:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+check:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>'
+};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function md(s){
+s=esc(s);
+s=s.replace(/\*\*([^*\n]+?)\*\*/g,"<strong>$1</strong>");
+s=s.replace(/(^|[^\w*])\*(?!\s)([^*\n]+?)\*(?!\w)/g,"$1<strong>$2</strong>");
+s=s.replace(/(^|[^\w])__([^_\n]+?)__(?!\w)/g,"$1<strong>$2</strong>");
+return s;
+}
+var ARABIC=/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+var AR_RUN=/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿](?:[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿\s،؛؟۔.,!?:()0-9-]*[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿])?/g;
+function urCount(t){var m=String(t).match(/[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/g);return m?m.length:0}
+function urLine(h,plain){var letters=String(plain).replace(/[^A-Za-z؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/g,"").length;if(letters&&urCount(plain)/letters>0.6)return '<span class="ur ur-block" dir="rtl">'+h+"</span>";return h.replace(AR_RUN,function(r){return '<span class="ur" lang="ur">'+r+"</span>"})}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+function initials(n){var p=String(n||"").replace(/[^A-Za-z؀-ۿ ]/g," ").trim().split(/\s+/);return ((p[0]||"?")[0]+((p[1]||"")[0]||"")).toUpperCase()}
+function first(n){return String(n||"").split(",")[0].trim().split(/\s+/)[0]||"your child"}
+function down(){requestAnimationFrame(function(){msgs.scrollTop=msgs.scrollHeight})}
+function save(){S.set("uniq_history",JSON.stringify(hist.slice(-60)))}
+function toast(t){var x=el("div","toast");x.setAttribute("role","status");x.textContent=t;document.body.appendChild(x);setTimeout(function(){x.remove()},3200)}
+function show(v){["vLogin","vLocked","vDeleted","vChat"].forEach(function(id){$(id).hidden=id!==v})}
+function setChild(name){
+child=name||"";if(child)S.set("uniq_child",child);
+var ks=kids(),one=focusKid||(ks.length>1?"":child.split(",")[0]);var f=one?kname(one):(ks.length>1?ks.length+" children":first(child)),ini=one?initials(one):(ks.length>1?String(ks.length):initials(child.split(",")[0]));
+$("kidAv").textContent=ini;$("kidName").textContent=f+" · 4A";$("chatTitle").textContent=ks.length>1&&!one?"Chat about your children":"Chat about "+f;
+$("sideKid").hidden=!child;$("sideAv").textContent=ini;$("sideName").textContent=ks.length>1?ks.join(", "):child.split(",")[0];
+}
+var SLOT=/^\s*(?:[-*•]\s*)?(?:\*\*)?\(?([A-E])(?:\*\*)?\s*[).:\-–]\s*(?:\*\*)?\s*(.+?)\s*$/;
+function parse(text){
+var t=String(text||"").replace(/\r/g,"");
+var rate=/Rate this answer/i.test(t);
+t=t.replace(/\n*[ \t]*Rate this answer:?[^\n]*/gi,"");
+var lines=t.split("\n"),keep=[],sources=[],slots=[],slotIdx=[];
+lines.forEach(function(ln){
+var m;
+if(/^\s*(?:\*\*)?Sources?:(?:\*\*)?/i.test(ln)){
+var rest=ln.replace(/^\s*(?:\*\*)?Sources?:(?:\*\*)?\s*/i,""),tail="",cut=rest.search(/\.\s+(?=\S)/);if(cut>=0){tail=rest.slice(cut+1).trim();rest=rest.slice(0,cut)}
+rest.split(/\s*[,;]\s*/).forEach(function(s){s=s.replace(/\*+/g,"").replace(/\.$/,"").trim();if(s)sources.push(s)});if(tail)keep.push(tail);return;
+}
+if((m=ln.match(SLOT))){slots.push({k:m[1].toUpperCase(),label:m[2].replace(/\*+/g,"").trim()});slotIdx.push(keep.length);keep.push(ln);return}
+keep.push(ln);
+});
+if(slots.length<2){slots=[]}else{for(var i=slotIdx.length-1;i>=0;i--)keep.splice(slotIdx[i],1)}
+var body=keep.join("\n").replace(/\n{3,}/g,"\n\n").trim();
+return {body:body,rate:rate,sources:sources,slots:slots,requested:/^\s*Requested:/i.test(t),staff:/^\s*Thank you for telling us/i.test(t),raw:t};
+}
+function botRow(){var r=el("div","row b");r.innerHTML=ICON.q;var s=el("div","stack");r.appendChild(s);msgs.appendChild(r);return s}
+function bubble(stack,body,sources,extraCls){
+if(!body&&!(sources&&sources.length))return null;
+var b=el("div","bub"+(extraCls?" "+extraCls:""));b.setAttribute("dir","auto");
+b.innerHTML=body.split("\n").map(function(l){return urLine(md(l),l)}).join("\n");
+if(sources&&sources.length){var sc=el("div","srcs");sources.forEach(function(s){var c=el("span","src",ICON.book);c.appendChild(document.createTextNode(s));sc.appendChild(c)});b.appendChild(sc)}
+stack.appendChild(b);return b;
+}
+function renderBot(text,live){
+var p=parse(text),st=botRow();
+if(p.requested){requestedCard(st,p.raw);down();return}
+if(/1122/.test(p.raw)&&/passed this to your child.s class teacher/i.test(p.raw)){safetyCard(st,p.raw);down();return}
+if(/^\s*Approved(?: by the class teacher)?\b[^\n]*:\s*\n/i.test(p.raw)){reportReleasedCard(st,p);down();return}
+if(/DRAFT for teacher approval/i.test(p.raw)){reportPendingCard(st,"");down();return}
+if(/asked your child.s class teacher for a learning report/i.test(p.raw)){reportPendingCard(st,urduPart(p.raw));down();return}
+if(/I can only share information about your own child/i.test(p.raw)){card(st,{title:"Only your own child",pill:"Private",icon:ICON.lock,lead:"I can only share information about your own child.",note:ICON.shield+"<span>This keeps every family's details private, including yours.</span>",ur:urduPart(p.raw)});down();return}
+if(/I don.t have that in the school.s materials/i.test(p.raw)){notFoundCard(st,p);down();return}
+if(/not able to answer that safely/i.test(p.raw)){card(st,{title:"Noted for the class teacher",pill:"Sent to staff",pillCls:"staff",icon:ICON.heart,lead:"I can't answer that safely, so I've noted it for the class teacher. They can follow up with you."});down();return}
+if(marksCard(st,p,live)){down();return}
+if(digestCard(st,p,live)){down();return}
+if(p.staff){var h=el("div","",'<span class="pill staff">'+ICON.heart+'Sent to staff</span>');h.style.alignSelf="flex-start";st.appendChild(h)}
+var intro=p.body,outro="";
+if(p.slots.length){
+var parts=p.body.split("\n\n");if(parts.length>1){outro=parts.pop();intro=parts.join("\n\n")}
+}
+bubble(st,intro,p.slots.length?null:p.sources);
+if(p.slots.length)slotCard(st,p.slots,live,outro,p.sources);
+if(p.rate&&live)rateCard(st);
+if(kids().length>1&&/which child|which of your children|kaun ?s[ae] bach|kis bach|کون سا بچ|کس بچ/i.test(p.raw))kidPick(st,live);
+down();
+}
+function kidPick(st,live){var c=el("div","sub");c.innerHTML="<h3>Choose a child</h3>";var box=el("div","slots");
+kids().forEach(function(k){var b=el("button","slot");b.type="button";var a=el("b");a.textContent=initials(k);b.appendChild(a);b.appendChild(document.createTextNode(k));if(!live)b.disabled=true;b.onclick=function(){if(box.classList.contains("done")||busy)return;box.classList.add("done");b.classList.add("on");box.querySelectorAll("button").forEach(function(x){x.disabled=true});send(k,k,{raw:true})};box.appendChild(b)});
+if(!live)box.classList.add("done");c.appendChild(box);st.appendChild(c)}
+function slotCard(st,slots,live,outro,sources){
+var c=el("div","sub"),h=el("h3","","Pick a free slot");c.appendChild(h);
+var box=el("div","slots");box.setAttribute("role","group");box.setAttribute("aria-label","Meeting slots");
+slots.forEach(function(s){
+var b=el("button","slot");b.type="button";b.innerHTML="<b>"+s.k+"</b>";b.appendChild(document.createTextNode(s.label));b.setAttribute("dir","auto");
+if(!live){b.disabled=true}
+b.onclick=function(){if(box.classList.contains("done")||busy)return;box.classList.add("done");b.classList.add("on");box.querySelectorAll("button").forEach(function(x){x.disabled=true});send(s.k,s.k+" · "+s.label,{raw:true})};
+box.appendChild(b);
+});
+c.appendChild(box);
+var hint=el("div","hint");hint.textContent=outro?outro.replace(/\*+/g,""):"Only free slots are shown. The class teacher confirms the booking.";c.appendChild(hint);
+if(sources&&sources.length){var sc=el("div","srcs");sources.forEach(function(s){var x=el("span","src",ICON.book);x.appendChild(document.createTextNode(s));sc.appendChild(x)});c.appendChild(sc)}
+if(!live)box.classList.add("done");
+st.appendChild(c);
+}
+function rateCard(st){
+var c=el("div","sub");c.innerHTML="<h3>Was this helpful?</h3>";
+var row=el("div","stars");row.setAttribute("role","group");row.setAttribute("aria-label","Rate this answer from 1 to 5");
+var btns=[];
+for(var n=1;n<=5;n++)(function(n){
+var b=el("button","star",ICON.star+"<small>"+n+"</small>");b.type="button";b.setAttribute("aria-label","Rate "+n+" out of 5");
+b.onmouseenter=function(){if(!row.classList.contains("done"))btns.forEach(function(x,i){x.classList.toggle("on",i<n)})};
+b.onclick=function(){if(row.classList.contains("done")||busy)return;row.classList.add("done");btns.forEach(function(x,i){x.classList.toggle("on",i<n);x.disabled=true});
+var ok=el("div","thanks","Thanks for rating");c.appendChild(ok);send(String(n),"Rated "+n+" out of 5 ★",{raw:true})};
+btns.push(b);row.appendChild(b);
+})(n);
+row.onmouseleave=function(){if(!row.classList.contains("done"))btns.forEach(function(x){x.classList.remove("on")})};
+c.appendChild(row);st.appendChild(c);
+}
+function requestedCard(st,raw){
+var m=raw.match(/Requested:\s*([^\s(]+)\s*\(([^)]*)\)/i);
+var when=m?m[2]:raw.replace(/^\s*Requested:\s*/i,"").split(/\.\s/)[0];
+var c=el("div","rc");
+c.innerHTML='<div class="top"><b>Meeting request sent</b><span class="pill warn">'+ICON.clock+'Pending</span></div>'+
+'<div class="bd"><dl class="kv"><dt>When</dt><dd dir="auto"></dd>'+(m?'<dt>Slot</dt><dd style="font-weight:500"></dd>':'')+'</dl>'+
+'<div class="step"><div class="d">✓ Requested</div><div class="a">● Teacher confirms</div><div>○ Confirmed</div></div>'+
+'<p style="margin:0;color:#3A4852">Waiting for the class teacher to confirm. We\'ll message you here.</p>'+
+'<div class="teacher"><span class="av">CT</span>Class teacher, Grade 4A</div></div>';
+var dd=c.querySelectorAll("dd");dd[0].textContent=when;if(m&&dd[1])dd[1].textContent=m[1];
+st.appendChild(c);
+}
+function paras(raw){return String(raw).split(/\n\s*\n/).map(function(x){return x.trim()}).filter(Boolean)}
+function urduPart(raw){var ps=paras(raw);return ps.length>1?ps[ps.length-1]:""}
+function card(st,o){
+var c=el("div","rc"+(o.cls?" "+o.cls:""));
+c.innerHTML='<div class="top"><b></b>'+(o.pill?'<span class="pill '+(o.pillCls||"")+'">'+(o.icon||"")+esc(o.pill)+'</span>':'')+'</div><div class="bd"></div>';
+c.querySelector(".top b").textContent=o.title;
+var bd=c.querySelector(".bd");
+if(o.lead){var p=el("p","lead2");p.textContent=o.lead;bd.appendChild(p)}
+if(o.rows){var dl=el("dl","kv");o.rows.forEach(function(r){var dt=el("dt");dt.textContent=r[0];var dd=el("dd");dd.textContent=r[1];dl.appendChild(dt);dl.appendChild(dd)});bd.appendChild(dl)}
+if(o.steps){var sp=el("div","step");o.steps.forEach(function(x){var d=el("div",x[1]);d.textContent=x[0];sp.appendChild(d)});bd.appendChild(sp)}
+if(o.html){var h=el("div","bub2");h.setAttribute("dir","auto");h.innerHTML=o.html;bd.appendChild(h)}
+if(o.note){var n=el("div","calm");n.innerHTML=o.note;bd.appendChild(n)}
+if(o.ur){var u=el("p","ur2");u.setAttribute("dir","auto");u.textContent=o.ur;bd.appendChild(u)}
+if(o.foot){var f=el("div","teacher");f.innerHTML='<span class="av">CT</span>';f.appendChild(document.createTextNode(o.foot));bd.appendChild(f)}
+st.appendChild(c);return c;
+}
+function safetyCard(st,raw){
+card(st,{cls:"safe",title:"Passed to the teacher",pill:"Sent to staff",pillCls:"staff",icon:ICON.heart,
+lead:"Thank you for telling us. Your child's class teacher has been told and will reply here.",
+rows:[["Who","Class teacher, Grade 4A"],["When","Usually within one school day"]],
+note:ICON.phone+'<span>If your child is in immediate danger, call <a href="tel:1122">1122</a> or <a href="tel:15">15</a>.</span>',
+ur:urduPart(raw)});
+}
+function reportPendingCard(st,ur){
+card(st,{title:"Learning report requested",pill:"Pending",pillCls:"warn",icon:ICON.clock,
+lead:"Your child's class teacher reviews the report first. You'll see it here once it is approved.",
+steps:[["✓ Requested","d"],["● Teacher review","a"],["○ Released",""]],
+rows:[["Usually","Within two school days"]],ur:ur,foot:"Class teacher, Grade 4A"});
+}
+function reportReleasedCard(st,p){
+var body=p.body.replace(/^\s*Approved[^\n]*:\s*\n+/i,"");var dk=body.search(/DRAFT for teacher approval:?/i);if(dk>=0)body=body.slice(dk).replace(/^DRAFT for teacher approval:?\s*/i,"");
+var demo=/prototype mode/i.test(p.raw);
+var c=card(st,{title:"Learning report",pill:"Approved",pillCls:"ok",icon:ICON.check,
+steps:[["✓ Requested","d"],["✓ Teacher review","d"],["✓ Released","d"]],
+html:body.split("\n").map(function(l){return urLine(md(l),l)}).join("\n"),
+foot:demo?"Auto-approved in the pilot (no teacher email set up yet)":"Approved by the class teacher, Grade 4A"});
+if(p.sources&&p.sources.length){var sc=el("div","srcs");p.sources.forEach(function(s){var x=el("span","src",ICON.book);x.appendChild(document.createTextNode(s));sc.appendChild(x)});c.querySelector(".bd").appendChild(sc)}
+}
+function srcRow(o,srcs){if(!srcs||!srcs.length)return;var sc=el("div","srcs");srcs.forEach(function(s){var x=el("span","src",ICON.book);x.appendChild(document.createTextNode(s));sc.appendChild(x)});o.appendChild(sc)}
+function notFoundCard(st,p){
+var c=card(st,{title:"Not in 4A's school material",icon:ICON.search,lead:"I couldn't find this in 4A's school material, so I won't guess. I've noted it for the class teacher.",ur:urduPart(p.raw)});
+var b=el("button","btn s");b.type="button";b.textContent="Rephrase";b.onclick=function(){inp.focus()};var w=el("div","");w.appendChild(b);c.querySelector(".bd").appendChild(w);
+}
+var MARK=/^\s*(?:[-*•]|\d+\.)?\s*(.+?)\s*[:\-–]\s*\**\s*(\d{1,3}\s*\/\s*\d{1,3})\s*\**\s*\.?\s*$/;
+function marksCard(st,p,live){
+var rows=[],other=[];p.body.split("\n").forEach(function(l){var m=l.match(MARK);if(m)rows.push([m[1].replace(/\*+/g,"").trim(),m[2].replace(/\s+/g," ")]);else if(l.trim())other.push(l)});
+if(rows.length<2)return false;
+var c=card(st,{title:"Released marks",pill:"As released",icon:ICON.lock});var bd=c.querySelector(".bd");
+var lead=other.filter(function(l){return !/^\s*source/i.test(l)}).join("\n").trim();
+if(lead){var pp=el("p","lead2");pp.setAttribute("dir","auto");pp.innerHTML=md(lead);bd.insertBefore(pp,bd.firstChild)}
+var t=el("table","mk");t.innerHTML="<thead><tr><th>Test</th><th>Marks</th></tr></thead><tbody></tbody>";
+rows.forEach(function(r){var tr=el("tr");var a=el("td");var dm=r[0].match(/^(\d{4}-\d{2}-\d{2})[,\s]+/);var nm=el("span");nm.setAttribute("dir","auto");nm.textContent=dm?r[0].slice(dm[0].length):r[0];a.appendChild(nm);if(dm){var sm=el("small","mkd");sm.textContent=fmtDay(dm[1]);a.appendChild(sm)}var b=el("td");b.textContent=r[1];tr.appendChild(a);tr.appendChild(b);t.tBodies[0].appendChild(tr)});
+bd.appendChild(t);var n=el("div","hint");n.textContent="Exactly as released by the teacher. Ask the class teacher about any mark.";bd.appendChild(n);
+srcRow(bd,p.sources);if(p.rate&&live)rateCard(st);return true;
+}
+function fmtDay(iso){var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],d=iso?new Date(iso+"T00:00:00"):new Date();if(isNaN(d))return iso;return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]+" "+d.getDate()+" "+M[d.getMonth()]}
+function digestCard(st,p,live){
+if(!(p.sources.some(function(s){return /daily diary/i.test(s)})&&/digest|homework/i.test(p.body)))return false;
+var learned=[],hw=[],notes=[],tail=[],sec="learn",SUBJ=/^\s*(?:[-*•]\s*)?\*\*([^*]{1,30}?):?\*\*:?\s*(.+)$/;
+p.body.split("\n").forEach(function(l,i){var t=l.trim();if(!t)return;
+if(/^\**\s*homework\b[^:]*:?\s*\**\s*$/i.test(t)){sec="hw";return}
+var m=t.match(SUBJ);
+if(m&&/^notices?$/i.test(m[1])){notes.push(m[2]);sec="note";return}
+if(sec==="learn"&&m){learned.push([m[1],m[2]]);return}
+if(sec==="hw"&&/^[-*•\d]/.test(t)){hw.push(t.replace(/^[-*•]\s*|^\d+\.\s*/,""));return}
+if(i===0&&/digest/i.test(t))return;
+tail.push(t)});
+if(learned.length<2)return false;
+var dm=p.body.match(/(\d{4}-\d{2}-\d{2})/),day=fmtDay(null);
+var c=el("div","rc dg");c.innerHTML='<div class="top sand">'+ICON.sun+'<b>Today · '+esc(day)+'</b><small>From the 4A diary</small></div><div class="bd"></div>';
+var bd=c.querySelector(".bd");
+function sect(title,items,render){if(!items.length)return;var h=el("div","dh");h.textContent=title;bd.appendChild(h);var ul=el("ul","dl");items.forEach(function(it){var li=el("li");render(li,it);ul.appendChild(li)});bd.appendChild(ul)}
+sect("Learned today",learned,function(li,it){var b=el("b");b.textContent=it[0];li.appendChild(b);var sp=el("span");if(ARABIC.test(it[1]))sp.className="urx";sp.textContent=it[1].replace(/\s*\[Fully covered\]\.?/i,"").replace(/\*+/g,"");li.appendChild(sp);if(/partly covered/i.test(it[1])){var pl=el("span","pill warn");pl.textContent="Partly covered";li.appendChild(pl)}});
+sect("Homework",hw,function(li,it){var dt=it.match(/(\d{4}-\d{2}-\d{2})/),txt=it.replace(/\(?\s*given\s*\d{4}-\d{2}-\d{2}\s*\)?/i,"").replace(/^\s*\d{4}-\d{2}-\d{2}\s*[:\-–]?\s*/,"").replace(/\*+/g,"").trim();var sp=el("span");sp.setAttribute("dir","auto");if(ARABIC.test(txt))sp.className="urx";sp.textContent=txt;li.appendChild(sp);if(dt){var pl=el("span","pill");pl.textContent="Given "+fmtDay(dt[1]).replace(/^\w+ /,"");li.appendChild(pl)}});
+sect("Coming up",notes,function(li,it){li.textContent=it.replace(/\*+/g,"")});
+if(tail.length){var tp=el("p","hint");tp.setAttribute("dir","auto");tp.textContent=tail.join(" ");bd.appendChild(tp)}
+srcRow(bd,p.sources);st.appendChild(c);if(p.rate&&live)rateCard(st);return true;
+}
+function renderUser(text,pending){
+var r=el("div","row u"),st=el("div","stack"),b=el("div","bub"+(pending?" pend":""));b.setAttribute("dir","auto");
+b.innerHTML=String(text).split("\n").map(function(l){return urLine(esc(l),l)}).join("\n");st.appendChild(b);
+var meta=el("div","meta",pending?"Waiting to send":timeNow());st.appendChild(meta);
+r.appendChild(st);msgs.appendChild(r);down();return {bub:b,meta:meta};
+}
+function timeNow(){var d=new Date(),h=d.getHours(),m=d.getMinutes();return (h%12||12)+":"+(m<10?"0":"")+m+(h<12?" am":" pm")}
+function errorCard(onRetry){
+var st=botRow(),c=el("div","rc errc");
+c.innerHTML='<div class="top"><b>Something went wrong</b><span class="pill lock">'+ICON.alert+'Not sent</span></div><div class="bd"><p style="margin:0">Our server didn\'t respond. Your message wasn\'t lost.</p><div><button class="btn s" type="button">Retry</button></div></div>';
+c.querySelector("button").onclick=function(){st.parentNode.remove();onRetry()};
+st.appendChild(c);down();
+}
+function typing(label){
+var st=botRow(),t=el("div","typing",'<span class="dots"><i></i><i></i><i></i></span><span class="tl"></span>');
+st.appendChild(t);down();
+var timer=setTimeout(function(){t.querySelector(".tl").textContent=label||"Checking 4A's lesson plans…"},3000);
+return {remove:function(){clearTimeout(timer);st.parentNode.remove()}};
+}
+function post(text){
+var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){ctl&&ctl.abort()},TIMEOUT);
+return fetch(CHAT_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"sendMessage",sessionId:sid,chatInput:text}),signal:ctl?ctl.signal:undefined})
+.then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})
+.then(function(raw){clearTimeout(to);var d;try{d=JSON.parse(raw)}catch(e){d={output:raw}}if(Array.isArray(d))d=d[0]||{};return String(d.output!=null?d.output:(d.text!=null?d.text:""))})
+.catch(function(e){clearTimeout(to);throw e});
+}
+var NEED_LOGIN=/first send the WhatsApp number registered/i, LOCKED=/locked for 30 minutes|Too many wrong attempts/i;
+function setBusy(b){busy=b;sendBtn.disabled=b}
+function send(payload,display,opts){
+opts=opts||{};payload=String(payload||"").trim();if(!payload)return;
+if(!opts.retry&&!opts.raw&&focusKid&&kids().length>1&&!/^\//.test(payload)&&!/^[A-E1-5]$/i.test(payload)){display=display||payload;payload="About "+focusKid+": "+payload}
+if(busy&&!opts.retry)return;
+var u=opts.ui;
+if(!u){
+u=renderUser(display||payload,!navigator.onLine);
+hist.push({w:"u",t:display||payload});save();
+}
+if(!navigator.onLine){queue.push({p:payload,ui:u});u.meta.textContent="Waiting to send";return}
+setBusy(true);
+var ty=typing(/digest|homework|aaj|kal/i.test(payload)?"Checking 4A's diary…":null);
+post(payload).then(function(reply){
+ty.remove();u.bub.classList.remove("pend");u.meta.textContent=timeNow();
+if(NEED_LOGIN.test(reply)||/^\s*You have been logged out/i.test(reply)){expire();return}
+if(LOCKED.test(reply)){lockout();return}
+if(!reply.trim())reply="Sorry, I didn't get a reply. Please try again.";
+renderBot(reply,true);hist.push({w:"b",t:reply});save();
+}).catch(function(e){
+ty.remove();u.meta.textContent="Not sent";
+errorCard(function(){u.meta.textContent="Sending…";send(payload,display,{ui:u,retry:true})});
+if(window.console)console.warn("UniQ send failed",e);
+}).then(function(){setBusy(false);});
+}
+window.addEventListener("online",function(){$("offline").hidden=true;var q=queue.splice(0);q.forEach(function(x,i){setTimeout(function(){send(x.p,null,{ui:x.ui,retry:true})},i*400)})});
+window.addEventListener("offline",function(){$("offline").hidden=false});
+function renderKidBar(){
+var bar=$("kidbar"),ks=kids();bar.innerHTML="";bar.hidden=ks.length<2;if(ks.length<2){focusKid="";return}
+if(focusKid&&ks.indexOf(focusKid)<0)focusKid="";
+var lab=el("span","kblab","Asking about:");bar.appendChild(lab);
+ks.concat([""]).forEach(function(k){var b=el("button","kchip"+(k===focusKid?" on":""));b.type="button";b.setAttribute("aria-pressed",k===focusKid);if(k){var a=el("span","av sm");a.textContent=initials(k);b.appendChild(a);b.appendChild(document.createTextNode(kname(k)))}else b.textContent="All children";b.onclick=function(){focusKid=k;S.set("uniq_focus",k);renderKidBar();setChild(child)};bar.appendChild(b)});
+}
+function renderChips(){
+renderKidBar();var c=$("chips");c.innerHTML="";
+SUGGEST.forEach(function(s){var b=el("button","chip");b.type="button";b.setAttribute("role","listitem");b.textContent=s;b.onclick=function(){send(s)};c.appendChild(b)});
+}
+function openChat(){
+show("vChat");setChild(child);renderChips();$("offline").hidden=navigator.onLine;
+msgs.innerHTML="";msgs.appendChild(el("div","day","Today"));
+hist.forEach(function(m){if(m.w==="u"){var x=renderUser(m.t);x.meta.textContent=""}else renderBot(m.t,false)});
+down();
+}
+$("comp").onsubmit=function(e){e.preventDefault();var v=inp.value;if(!v.trim()||busy)return;inp.value="";grow();if(/^\s*\/logout\s*$/i.test(v)){doLogout();return}if(/^\s*\/stop\s*$/i.test(v)){openDelete();return}send(v)};
+inp.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&window.matchMedia("(min-width:960px)").matches){e.preventDefault();$("comp").requestSubmit?$("comp").requestSubmit():$("comp").onsubmit(e)}});
+function grow(){inp.style.height="auto";inp.style.height=Math.min(inp.scrollHeight,132)+"px"}
+inp.addEventListener("input",grow);
+var pins=[].slice.call($("pins").querySelectorAll("input"));
+var phone=$("phone");
+function phoneDigits(){var d=phone.value.replace(/\D/g,"");if(d.indexOf("92")===0&&d.length>10)d=d.slice(2);if(d[0]==="0")d=d.slice(1);return d}
+phone.addEventListener("input",function(){var d=phone.value.replace(/[^\d]/g,"").slice(0,12);if(d[0]==="0")d=d.slice(1);d=d.slice(0,10);phone.value=d.length>3?d.slice(0,3)+" "+d.slice(3):d;clearErr();if(d.length===10&&!pinVal())pins[0].focus()});
+pins.forEach(function(p,i){
+p.addEventListener("input",function(){var v=p.value.replace(/\D/g,"");if(v.length>1){fillPins(v);return}p.value=v;p.classList.toggle("f",!!v);clearErr();if(v&&i<3)pins[i+1].focus();if(v&&i===3&&pinVal().length===4)$("loginForm").requestSubmit&&$("loginForm").requestSubmit()});
+p.addEventListener("keydown",function(e){if(e.key==="Backspace"&&!p.value&&i>0){pins[i-1].value="";pins[i-1].classList.remove("f");pins[i-1].focus();e.preventDefault()}else if(e.key==="ArrowLeft"&&i>0)pins[i-1].focus();else if(e.key==="ArrowRight"&&i<3)pins[i+1].focus()});
+p.addEventListener("paste",function(e){var t=(e.clipboardData||window.clipboardData).getData("text");if(t){e.preventDefault();fillPins(t)}});
+p.addEventListener("focus",function(){p.select&&p.select()});
+});
+function fillPins(v){v=String(v).replace(/\D/g,"").slice(0,4);pins.forEach(function(p,i){p.value=v[i]||"";p.classList.toggle("f",!!v[i])});pins[Math.min(v.length,3)].focus()}
+function pinVal(){return pins.map(function(p){return p.value}).join("")}
+function clearPins(){pins.forEach(function(p){p.value="";p.classList.remove("f")})}
+function clearErr(){$("loginErr").hidden=true;$("pins").classList.remove("err");$("phoneBox").classList.remove("err")}
+function loginErr(msg,which){var e=$("loginErr");e.innerHTML=ICON.alert;e.appendChild(document.createTextNode(msg));e.hidden=false;if(which==="phone")$("phoneBox").classList.add("err");else $("pins").classList.add("err")}
+$("showPin").onclick=function(){var on=$("pins").classList.toggle("shown");pins.forEach(function(p){p.type=on?"tel":"password"});this.setAttribute("aria-pressed",on);this.querySelector("span").textContent=on?"Hide":"Show"};
+pins.forEach(function(p){p.type="password"});
+$("loginForm").onsubmit=function(e){
+e.preventDefault();if(busy)return;
+if(S.get("uniq_consent")!=="1"){openConsent(true);return}
+var d=phoneDigits(),pin=pinVal();
+if(!/^3\d{9}$/.test(d)){loginErr("Enter the 10-digit mobile number after +92, e.g. 300 1234567.","phone");phone.focus();return}
+if(!/^\d{4}$/.test(pin)){loginErr("Enter your 4-digit PIN.","pin");pins[Math.min(pin.length,3)].focus();return}
+if(!navigator.onLine){loginErr("You're offline. Connect to the internet and try again.","pin");return}
+var text="0"+d.slice(0,3)+"-"+d.slice(3)+" "+pin;
+S.set("uniq_phone",d);
+var btn=$("loginBtn");btn.classList.add("loading");btn.innerHTML='<span class="spin"></span>Checking…';busy=true;
+post(text).then(function(reply){
+if(/you are verified/i.test(reply)){
+var m=reply.match(/verified for\s+([^\n]+?)\.\s/i);setChild(m?m[1].trim():"");
+clearPins();$("expired").hidden=true;hist=[];save();
+hist.push({w:"b",t:reply.replace(/\s*Send \/logout when you are done\./i,"")});save();
+openChat();
+}else if(LOCKED.test(reply)){clearPins();lockout()}
+else if(/did not match/i.test(reply)){var t=reply.match(/You have (\d+) tr/i);clearPins();loginErr("That number or PIN doesn't match."+(t?" "+t[1]+(t[1]==="1"?" try":" tries")+" left.":""),"pin");pins[0].focus()}
+else{clearPins();loginErr(reply.split("\n")[0]||"Something went wrong. Please try again.","pin")}
+}).catch(function(){loginErr("Our server didn't respond. Please try again.","pin")})
+.then(function(){busy=false;btn.classList.remove("loading");btn.textContent="Continue"});
+};
+function prefillPhone(){var d=S.get("uniq_phone");if(d&&!phone.value)phone.value=d.slice(0,3)+" "+d.slice(3)}
+function resetLocal(keepPhone){
+hist=[];S.del("uniq_history");S.del("uniq_child");S.del("uniq_focus");child="";focusKid="";if(!keepPhone)S.del("uniq_phone");
+closeSheet();msgs.innerHTML="";$("chips").innerHTML="";$("kidbar").innerHTML="";$("kidbar").hidden=true;setChild("");
+sid=newId();S.set("uniq_session",sid);
+}
+function expire(){resetLocal(true);show("vLogin");prefillPhone();$("expired").hidden=false;setChild("");pins[0].focus()}
+var lockTimer;
+function lockout(){
+var until=+S.get("uniq_lock")||0;if(until<Date.now()){until=Date.now()+30*60000;S.set("uniq_lock",until)}
+resetLocal(true);show("vLocked");
+clearInterval(lockTimer);
+function tick(){var s=Math.max(0,Math.round((until-Date.now())/1000));$("clock").textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);if(!s){clearInterval(lockTimer);S.del("uniq_lock");$("lockBack").disabled=false}}
+tick();lockTimer=setInterval(tick,1000);
+}
+$("lockBack").onclick=function(){show("vLogin");prefillPhone()};
+$("backStart").onclick=function(){show("vLogin");openConsent()};
+var openSheet=null;
+function sheet(id,setup){
+closeSheet();var n=document.importNode($(id).content,true),scrim=n.firstElementChild;
+scrim.addEventListener("click",function(e){if(e.target===scrim)closeSheet()});
+scrim.querySelectorAll('[data-a="close"]').forEach(function(b){b.onclick=closeSheet});
+document.body.appendChild(scrim);openSheet={el:scrim,last:document.activeElement};
+if(setup)setup(scrim);
+var f=scrim.querySelector("button");f&&f.focus();
+return scrim;
+}
+function closeSheet(){if(!openSheet)return;openSheet.el.remove();var l=openSheet.last;openSheet=null;l&&l.focus&&l.focus()}
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+function openConsent(thenLogin){
+sheet("tConsent",function(s){s.querySelector('[data-a="agree"]').onclick=function(){S.set("uniq_consent","1");closeSheet();if(thenLogin&&phoneDigits().length===10&&pinVal().length===4)$("loginForm").requestSubmit();else phone.focus()}});
+}
+function openMenu(){
+sheet("tMenu",function(s){
+var ks=kids();s.querySelector('[data-k="av"]').textContent=ks.length>1?String(ks.length):initials(child.split(",")[0]);s.querySelector('[data-k="name"]').textContent=ks.length>1?ks.join(", "):(child.split(",")[0]||"Your child");var dl=s.querySelector('[data-a="delete"]');if(dl)dl.hidden=!child;
+var cur=S.get("uniq_fs")||"16";
+s.querySelectorAll('[data-s]').forEach(function(b){b.classList.toggle("on",b.dataset.s===cur);b.setAttribute("aria-pressed",b.dataset.s===cur);b.onclick=function(){S.set("uniq_fs",b.dataset.s);applyFs();s.querySelectorAll('[data-s]').forEach(function(x){x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)})}});
+s.querySelector('[data-a="privacy"]').onclick=openPrivacy;
+s.querySelector('[data-a="about"]').onclick=openAbout;
+s.querySelector('[data-a="logout"]').onclick=doLogout;
+s.querySelector('[data-a="delete"]').onclick=openDelete;
+});
+}
+function openPrivacy(){sheet("tPrivacy",function(s){var d=s.querySelector('[data-k="del"]');if(!child)d.hidden=true;d.onclick=openDelete})}
+function openDelete(){
+sheet("tDelete",function(s){var b=s.querySelector('[data-a="confirm"]');b.onclick=function(){
+if(!navigator.onLine){toast("You're offline. Try again when you reconnect.");return}
+b.classList.add("loading");b.innerHTML='<span class="spin"></span>Deleting…';
+post("/stop").then(function(){if(!loggingOut){loggingOut=true;post("/logout").catch(function(){})}closeSheet();resetLocal(false);S.del("uniq_consent");S.del("uniq_fs");applyFs();show("vDeleted")})
+.catch(function(){b.classList.remove("loading");b.textContent="Yes, delete my data";toast("Our server didn't respond. Please try again.")});
+}});
+}
+function doLogout(){
+if(loggingOut)return;loggingOut=true;closeSheet();
+var done=function(){resetLocal(false);toast("You've been logged out.");setTimeout(function(){location.href="/"},600)};
+if(navigator.onLine)post("/logout").then(done,done);else done();
+}
+function openAbout(){
+sheet("tInfo",function(s){s.querySelector("h2").textContent="What is UniQ?";s.querySelector('[data-k="body"]').innerHTML=
+"<p>UniQ is an AI helper for Grade 4A parents at Unique School System. It answers from the class's own lesson plans, diary and notices, and shows the source.</p>"+
+"<p>Ask about <b>today's lessons</b>, <b>homework</b>, a <b>daily digest</b>, a <b>learning report</b> or <b>booking a meeting</b> with the teacher. You can write in English or Roman Urdu.</p>"+
+"<p>Reports and meetings are approved by the class teacher. Type <b>/stop</b> any time to delete your data.</p>"})
+}
+$("menuBtn").onclick=openMenu;$("kidBtn").onclick=openMenu;$("privBtn").onclick=openPrivacy;
+$("whatIs").onclick=openAbout;
+$("forgot").onclick=function(){sheet("tInfo",function(s){s.querySelector("h2").textContent="Forgot your PIN?";s.querySelector('[data-k="body"]').innerHTML="<p>For your child's safety, PINs are only reset by the school office. Please call or visit the Unique School System office and ask for a new UniQ PIN.</p>"})};
+function applyFs(){document.documentElement.style.setProperty("--fs",(S.get("uniq_fs")||"16")+"px")}
+if(window.matchMedia("(max-width:520px)").matches)inp.placeholder="Ask about homework…";
+applyFs();
+if((+S.get("uniq_lock")||0)>Date.now())lockout();
+else if(child){openChat()}
+else{show("vLogin");prefillPhone();if(S.get("uniq_consent")!=="1")setTimeout(openConsent,250)}
+})();
+</script>
+</body>
+</html>
