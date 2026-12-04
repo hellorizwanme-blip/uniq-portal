@@ -21,7 +21,7 @@ const TeacherCtx = createContext<{ isClass: boolean; subjects: string[]; role: s
   isClass: true, subjects: [], role: "", canEdit: () => true,
 });
 export const useTeacher = () => useContext(TeacherCtx);
-const CLASS_ONLY = ["/teacher/messages", "/teacher/reports"];
+const CLASS_ONLY = ["/teacher/reports"];  // messages: subject teachers see only those sent to them (DB rule)
 
 type NavItem = { href: string; label: string; short: string; icon: any; badge?: keyof Counts; key: string; group: string };
 const NAV: NavItem[] = [
@@ -186,10 +186,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     const [msgs, reports, meetings] = await Promise.all([
       n(supabase.from("teacher_messages").select("*", { count: "exact", head: true }).eq("status", "open")),
       n(supabase.from("report_requests").select("*", { count: "exact", head: true }).eq("status", "Pending")),
-      n(supabase.from("bookings").select("*", { count: "exact", head: true }).eq("status", "Requested")),
+      n(supabase.from("bookings").select("*", { count: "exact", head: true }).eq("status", "Requested").eq("teacher_id", teacher?.teacher_id ?? "")),
     ]);
     setCounts({ msgs, reports, meetings });
-  }, []);
+  }, [teacher]);
   useEffect(() => { if (ready && path !== "/teacher/login") refreshCounts(); }, [ready, path, refreshCounts]);
 
   // thin top progress bar on route change
@@ -295,7 +295,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </header>
             <div className={clsx("page", full && isClass && "full")}>
               {!isClass && CLASS_ONLY.some(h => path.startsWith(h))
-                ? <div className="card empty"><strong>Only the class teacher can open this page</strong><span>Parent messages and reports go to the class teacher of Grade 4 · A.</span><Link href="/teacher" className="btn sm">Back to Today</Link></div>
+                ? <div className="card empty"><strong>Only the class teacher can open this page</strong><span>Progress reports are written and approved by the class teacher of Grade 4 · A.</span><Link href="/teacher" className="btn sm">Back to Today</Link></div>
                 : children}
             </div>
           </main>

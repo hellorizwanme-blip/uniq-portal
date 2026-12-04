@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Check, X, CalendarCheck, Clock } from "lucide-react";
 import { supabase } from "@/lib/supabase";
-import { useCounts, useTeacher } from "../shell";
+import { useCounts } from "../shell";
 import { UText, niceDate, useUI, SkeletonList, Empty, ErrorBox, PageHead, StatusPill } from "../ui";
 
 const hhmm = (t: any) => String(t ?? "").slice(0, 5);
@@ -11,7 +11,6 @@ const hhmm = (t: any) => String(t ?? "").slice(0, 5);
 export default function Meetings() {
   const { toast } = useUI();
   const { refreshCounts } = useCounts();
-  const { isClass } = useTeacher();
   const [rows, setRows] = useState<any[] | null>(null);
   const [reply, setReply] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -71,14 +70,14 @@ export default function Meetings() {
                 <span className="row muted mono"><Clock size={13} /> {hhmm(b.start)}{b.end ? `–${hhmm(b.end)}` : ""}</span>
               </div>
               {b.reason && <UText className="readable" text={b.reason} />}
-              {isClass ? <>
+              <>
               <label className="field" style={{ marginTop: 10 }}><span>Message to parent (optional)</span>
                 <input dir="auto" value={reply[b.booking_id] ?? ""} onChange={e => setReply({ ...reply, [b.booking_id]: e.target.value })} />
               </label>
               <div className="row">
                 <button className="btn primary sm" disabled={!!busy} onClick={() => decide(b.booking_id, true)}><Check size={14} /> {busy === b.booking_id ? "Saving…" : "Confirm"}</button>
                 <button className="btn danger sm" disabled={!!busy} onClick={() => decide(b.booking_id, false)}><X size={14} /> Decline</button>
-              </div></> : <p className="muted" style={{ marginTop: 8 }}>View only: the class teacher confirms or declines meetings.</p>}
+              </div></>
             </div>
           ))}
         </section>
