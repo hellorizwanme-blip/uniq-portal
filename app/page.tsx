@@ -1,87 +1,44 @@
-"use client";
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MessageSquare, FileText, CalendarDays, PartyPopper, ArrowRight } from "lucide-react";
-import { supabase } from "@/lib/supabase";
-import { useCounts } from "./shell";
-import { ago, niceDate, TZ, TopicPill, URGENT, Skeleton, ErrorBox } from "./ui";
+import { MessageCircle, GraduationCap, ShieldCheck } from "lucide-react";
 
-export default function Home() {
-  const { counts } = useCounts();
-  const [msgs, setMsgs] = useState<any[] | null>(null);
-  const [reports, setReports] = useState<any[] | null>(null);
-  const [meetings, setMeetings] = useState<any[] | null>(null);
-  const [err, setErr] = useState("");
+export const metadata = { title: "UniQ · Unique School System" };
 
-  useEffect(() => {
-    (async () => {
-      const m = await supabase.from("teacher_messages")
-        .select("id,created_at,topic,message,status,reply,replied_at,students(name),families(father_name,mother_name)")
-        .eq("status", "open").order("created_at", { ascending: false }).limit(100);
-      if (m.error) setErr(m.error.message);
-      const ml = m.data ?? [];
-      ml.sort((a: any, b: any) => Number(URGENT.includes(b.topic)) - Number(URGENT.includes(a.topic)));
-      setMsgs(ml.slice(0, 3));
-
-      const r = await supabase.from("report_requests").select("id,created_at,draft,family_id,status")
-        .eq("status", "Pending").order("created_at", { ascending: false });
-      if (r.error) setErr(r.error.message);
-      const fams = [...new Set((r.data ?? []).map(x => x.family_id))];
-      const { data: kids } = await supabase.from("students").select("family_id,name").in("family_id", fams.length ? fams : ["-"]);
-      const names: Record<string, string> = {};
-      (kids ?? []).forEach(k => { names[k.family_id] = names[k.family_id] ? names[k.family_id] + ", " + k.name : k.name; });
-      setReports((r.data ?? []).slice(0, 3).map(x => ({ ...x, child: names[x.family_id] ?? "" })));
-
-      const { data: tid } = await supabase.rpc("current_teacher_id");
-      const b = await supabase.from("bookings").select("*").eq("teacher_id", tid).order("date", { ascending: false }).limit(50);
-      if (b.error) setErr(b.error.message);
-      setMeetings((b.data ?? []).filter(x => x.status === "Requested").sort((a, b) => String(a.date + a.start).localeCompare(String(b.date + b.start))).slice(0, 3));
-    })();
-  }, []);
-
-  const today = new Date().toLocaleDateString("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const allClear = counts && counts.msgs + counts.reports + counts.meetings === 0;
-
+// One front door for both apps. Each side keeps its own login:
+// parents use their registered WhatsApp number + PIN, teachers use school email + password.
+export default function Welcome() {
   return (
-    <>
-      <div className="pagehead"><div><h1>Today</h1><div className="sub">{today}</div></div></div>
-      <ErrorBox msg={err} />
-      {allClear && (
-        <div className="card caught">
-          <PartyPopper size={32} />
-          <div><strong style={{ fontSize: 17 }}>All caught up</strong><div className="muted">No messages, reports or meeting requests need you right now.</div></div>
-        </div>
-      )}
-      <div className="stats">
-        <Stat href="/messages" n={counts?.msgs} label="open parent messages" icon={<MessageSquare size={22} />} tone="terra" items={msgs}
-          render={(m: any) => <><TopicPill topic={m.topic} /><span className="t"><strong>{m.students?.name ?? "—"}</strong> · {String(m.message ?? "").slice(0, 60)}</span><span className="muted">{ago(m.created_at)}</span></>} />
-        <Stat href="/reports" n={counts?.reports} label="reports to approve" icon={<FileText size={22} />} tone="teal" items={reports}
-          render={(r: any) => <><span className="t"><strong>{r.child || "Unknown child"}</strong></span><span className="muted">{ago(r.created_at)}</span></>} />
-        <Stat href="/meetings" n={counts?.meetings} label="meeting requests" icon={<CalendarDays size={22} />} tone="amber" items={meetings}
-          render={(b: any) => <><span className="t"><strong>{b.student_name}</strong> · {b.type}</span><span className="muted">{niceDate(b.date)} {String(b.start ?? "").slice(0, 5)}</span></>} />
-      </div>
-    </>
-  );
-}
+    <div className="login-wrap">
+      <div className="card login" style={{ maxWidth: 460 }}>
+        <span className="mark lg" aria-hidden="true">Q</span>
+        <h1>UniQ</h1>
+        <p className="muted" style={{ fontSize: 14, marginBottom: 20 }}>
+          by Unique School System · Grade 4A pilot
+        </p>
 
-function Stat({ href, n, label, icon, tone, items, render }: {
-  href: string; n?: number; label: string; icon: React.ReactNode; tone: "terra" | "teal" | "amber"; items: any[] | null; render: (x: any) => React.ReactNode;
-}) {
-  const bg = { terra: "var(--terra-soft)", teal: "var(--teal-soft)", amber: "var(--amber-soft)" }[tone];
-  const fg = { terra: "var(--terra-ink)", teal: "var(--teal-2)", amber: "var(--amber-ink)" }[tone];
-  return (
-    <Link href={href} className="card stat">
-      <div className="stat-top">
-        <span className="stat-ico" style={{ background: bg, color: fg }}>{icon}</span>
-        <div className="grow">
-          {n === undefined ? <div className="sk" style={{ height: 30, width: 50 }} /> : <div className="stat-n">{n}</div>}
-          <div className="stat-l">{label}</div>
+        <div style={{ display: "grid", gap: 12 }}>
+          <Link href="/parent" className="card" style={{ display: "flex", gap: 14, alignItems: "center", textDecoration: "none", color: "inherit" }}>
+            <MessageCircle size={28} aria-hidden="true" />
+            <span>
+              <strong style={{ display: "block" }}>I'm a parent</strong>
+              <span className="muted" style={{ fontSize: 14 }}>Homework, lessons, reports and meetings. Sign in with your WhatsApp number and PIN.</span>
+            </span>
+          </Link>
+          <Link href="/teacher/login" className="card" style={{ display: "flex", gap: 14, alignItems: "center", textDecoration: "none", color: "inherit" }}>
+            <GraduationCap size={28} aria-hidden="true" />
+            <span>
+              <strong style={{ display: "block" }}>I'm a teacher</strong>
+              <span className="muted" style={{ fontSize: 14 }}>Messages, reports, meetings, marks and homework. Sign in with your school email.</span>
+            </span>
+          </Link>
         </div>
-        <ArrowRight size={18} color="var(--muted)" />
+
+        <p className="muted" style={{ fontSize: 13, marginTop: 20, display: "flex", gap: 8, alignItems: "center", justifyContent: "center" }}>
+          <ShieldCheck size={16} aria-hidden="true" /> Private · Teacher-approved · Sources shown
+        </p>
+        <p className="muted" style={{ fontSize: 13, marginTop: 4, textAlign: "center" }}>
+          No account? Accounts are created by the school office.
+        </p>
       </div>
-      {items === null ? <Skeleton lines={2} card={false} /> : items.length > 0 ? (
-        <ul className="mini">{items.map((x, i) => <li key={i}>{render(x)}</li>)}</ul>
-      ) : <div className="muted">Nothing waiting.</div>}
-    </Link>
+    </div>
   );
 }

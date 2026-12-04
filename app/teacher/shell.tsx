@@ -12,16 +12,16 @@ const CountsCtx = createContext<{ counts: Counts | null; refreshCounts: () => vo
 export const useCounts = () => useContext(CountsCtx);
 
 const NAV: { href: string; label: string; short: string; icon: any; badge?: keyof Counts }[] = [
-  { href: "/", label: "Today", short: "Today", icon: Home },
-  { href: "/messages", label: "Parent messages", short: "Messages", icon: MessageSquare, badge: "msgs" },
-  { href: "/reports", label: "Reports", short: "Reports", icon: FileText, badge: "reports" },
-  { href: "/meetings", label: "Meetings", short: "Meetings", icon: CalendarDays, badge: "meetings" },
-  { href: "/marks", label: "Marks", short: "Marks", icon: ClipboardList },
-  { href: "/homework", label: "Homework & notices", short: "Homework", icon: BookOpen },
+  { href: "/teacher", label: "Today", short: "Today", icon: Home },
+  { href: "/teacher/messages", label: "Parent messages", short: "Messages", icon: MessageSquare, badge: "msgs" },
+  { href: "/teacher/reports", label: "Reports", short: "Reports", icon: FileText, badge: "reports" },
+  { href: "/teacher/meetings", label: "Meetings", short: "Meetings", icon: CalendarDays, badge: "meetings" },
+  { href: "/teacher/marks", label: "Marks", short: "Marks", icon: ClipboardList },
+  { href: "/teacher/homework", label: "Homework & notices", short: "Homework", icon: BookOpen },
 ];
 
 function Brand() {
-  return <Link href="/" className="brand"><span className="mark">Q</span><span>UniQ <small>· Teacher</small></span></Link>;
+  return <Link href="/teacher" className="brand"><span className="mark">Q</span><span>UniQ <small>· Teacher</small></span></Link>;
 }
 
 function Profile({ name, onLogout }: { name?: string; onLogout: () => void }) {
@@ -59,13 +59,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const [counts, setCounts] = useState<Counts | null>(null);
 
   useEffect(() => {
-    if (path === "/login") { setReady(true); return; }
+    if (path === "/teacher/login") { setReady(true); return; }
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { router.replace("/login"); return; }
+      if (!session) { router.replace("/teacher/login"); return; }
       const { data } = await supabase.from("teachers").select("teacher_id,name")
         .eq("auth_user_id", session.user.id).maybeSingle();
-      if (!data) { await supabase.auth.signOut(); router.replace("/login?e=notteacher"); return; }
+      if (!data) { await supabase.auth.signOut(); router.replace("/teacher/login?e=notteacher"); return; }
       setTeacher(data); setReady(true);
     })();
   }, [path, router]);
@@ -79,16 +79,16 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     ]);
     setCounts({ msgs, reports, meetings });
   }, []);
-  useEffect(() => { if (ready && path !== "/login") refreshCounts(); }, [ready, path, refreshCounts]);
+  useEffect(() => { if (ready && path !== "/teacher/login") refreshCounts(); }, [ready, path, refreshCounts]);
 
-  const logout = async () => { await supabase.auth.signOut(); router.replace("/login"); };
+  const logout = async () => { await supabase.auth.signOut(); router.replace("/teacher/login"); };
 
-  if (path === "/login") return <UIProvider>{children}</UIProvider>;
+  if (path === "/teacher/login") return <UIProvider>{children}</UIProvider>;
   if (!ready) return (
     <div className="login-wrap"><div className="row muted" aria-live="polite"><span className="mark">Q</span> Loading…</div></div>
   );
 
-  const isOn = (href: string) => href === "/" ? path === "/" : path.startsWith(href);
+  const isOn = (href: string) => href === "/teacher" ? path === "/teacher" : path.startsWith(href);
   const badge = (k?: keyof Counts) => k && counts && counts[k] > 0
     ? <span className="badge" aria-label={`${counts[k]} waiting`}>{counts[k] > 99 ? "99+" : counts[k]}</span> : null;
 

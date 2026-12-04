@@ -27,7 +27,7 @@ export default function Login() {
     e.preventDefault(); setBusy(true); setErr("");
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
-    if (error) setErr(friendly(error.message)); else router.replace("/");
+    if (error) setErr(friendly(error.message)); else router.replace("/teacher");
   }
 
   return (
@@ -44,6 +44,9 @@ export default function Login() {
           <input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
         </label>
         <button className="btn primary" style={{ width: "100%", marginTop: 6 }} disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+        <p className="muted" style={{ fontSize: 14, marginTop: 16, textAlign: "center" }}>
+          Are you a parent? <a href="/parent">Open the parent chat</a>
+        </p>
       </form>
     </div>
   );
