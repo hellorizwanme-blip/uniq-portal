@@ -492,7 +492,7 @@ td input[type="checkbox"], .chk { width: 14px; height: 14px; accent-color: var(-
 .login .mark { margin-bottom: 14px; }
 
 .auth { min-height: 100vh; display: grid; grid-template-columns: minmax(380px, 1fr) 1.15fr; background: var(--surface); }
-.auth-form { display: flex; flex-direction: column; padding: var(--s-8) var(--s-12); }
+.auth-form { display: flex; flex-direction: column; padding: var(--s-8) var(--s-12) var(--s-12); }
 .auth-form .inner { width: min(360px, 100%); margin: auto; }
 .auth-form h1 { font-size: var(--fs-24); letter-spacing: -.02em; margin: var(--s-6) 0 6px; }
 .auth-form .lead { color: var(--muted); font-size: var(--fs-14); margin-bottom: var(--s-6); }
