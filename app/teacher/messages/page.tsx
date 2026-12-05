@@ -122,6 +122,7 @@ export default function Messages() {
   useEffect(() => { listRef.current?.querySelector(".citem.on")?.scrollIntoView({ block: "nearest" }); }, [sel]);
 
   const parent = (x: any) => x.families?.father_name || x.families?.mother_name || "Parent";
+  const kid = (x: any) => x.students?.name ? `parent of ${x.students.name}` : "";
   const c = m ? ctx[m.id] : undefined;
 
   return (
@@ -153,7 +154,7 @@ export default function Messages() {
             : list.length === 0 ? <div className="empty"><MailOpen size={20} strokeWidth={1.5} className="ico" /><strong>{filter === "closed" ? "No closed conversations" : "No messages here"}</strong><span>New parent messages will appear here.</span></div>
             : list.map(x => (
               <button key={x.id} className={clsx("citem", x.id === sel && "on")} onClick={() => setSel(x.id)} aria-current={x.id === sel}>
-                <div className="l1">{URGENT.includes(x.topic) && x.status === "open" && <span className="dot" role="img" aria-label="Urgent" />}<b>{parent(x)}</b><span className="tm">{ago(x.created_at)}</span></div>
+                <div className="l1">{URGENT.includes(x.topic) && x.status === "open" && <span className="dot" role="img" aria-label="Urgent" />}<b>{parent(x)}</b>{kid(x) && <span className="muted" style={{ fontSize: 12, marginLeft: 6 }}>{kid(x)}</span>}<span className="tm">{ago(x.created_at)}</span></div>
                 <div className="l2">{x.students?.name ?? "—"} · {x.family_id ?? ""} · {TOPIC[x.topic] ?? x.topic}</div>
                 <UText as="div" className="pv" text={x.message} />
               </button>
@@ -168,7 +169,7 @@ export default function Messages() {
               <button className="btn ghost sm back" onClick={() => setSel(null)}><ArrowLeft size={14} /> Back</button>
               <Avatar name={m.students?.name} />
               <h3>{m.students?.name ?? "—"}</h3>
-              <span className="muted">{parent(m)} · {m.family_id}</span>
+              <span className="muted">{parent(m)}{kid(m) ? ` · ${kid(m)}` : ""} · {m.family_id}</span>
               <TopicPill topic={m.topic} />
               <span className="grow" />
               <span className={clsx("pill", m.status === "open" ? "teal" : "grey")}>{m.status === "open" ? "Open" : "Closed"}</span>
@@ -176,7 +177,7 @@ export default function Messages() {
             <div className="thread-b">
               <div className="msg">
                 <Avatar name={parent(m)} lg />
-                <div><div className="who"><b>{parent(m)}</b><span className="muted" title={fullTime(m.created_at)}>{fullTime(m.created_at)}</span></div>
+                <div><div className="who"><b>{parent(m)}</b>{kid(m) && <span className="muted">{kid(m)}</span>}<span className="muted" title={fullTime(m.created_at)}>{fullTime(m.created_at)}</span></div>
                   <UText className="body" text={m.message} /></div>
               </div>
               <div className="msg sys">
@@ -184,7 +185,7 @@ export default function Messages() {
                 <div className="body">
                   <div className="k">What UniQ answered</div>
                   {c === undefined ? <div className="sk" style={{ height: 12, width: "60%" }} />
-                    : c ? <UText text={String(c.masked_output ?? "").replace(/\n?Rate this answer[^\n]*/i, "").trim() || "—"} />
+                    : c ? <UText text={(() => { let t = String(c.masked_output ?? "").replace(/\n?Rate this answer[^\n]*/i, ""); if (/don.t have that|not in the school|maloomat nahi/i.test(t)) t = t.replace(/\n*\s*\**Sources?:[^\n]*/gi, ""); return t.trim(); })() || "—"} />
                     : <span className="muted">No matching chat entry was found for this message.</span>}
                   <div className="k" style={{ marginTop: 10 }}>Why it was handed off</div>
                   <div>{WHY[m.topic] ?? "UniQ passed this to the class teacher."}{c?.route ? <span className="muted"> · route <span className="mono">{c.route}</span></span> : null}</div>

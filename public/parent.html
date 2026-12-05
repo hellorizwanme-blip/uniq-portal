@@ -412,7 +412,7 @@ body,.panel{background:radial-gradient(800px 480px at 100% -10%,rgba(124,58,237,
 <form class="card" id="loginForm" novalidate>
 <div class="notice" id="expired" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Your session ended. Please log in again.</span></div>
 <label class="lbl" for="phone" style="margin-top:2px">WhatsApp number registered with school</label>
-<div class="phone" id="phoneBox"><span>+92</span><input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="3XX XXXXXXX" maxlength="13" aria-describedby="loginErr"></div>
+<div class="phone" id="phoneBox"><span>+92</span><input id="phone" name="uniq-parent-phone" type="tel" inputmode="numeric" pattern="[0-9 ]*" autocomplete="tel-national" data-lpignore="true" placeholder="3XX XXXXXXX" maxlength="13" aria-describedby="loginErr"></div>
 <div class="pinhead"><span class="lbl" id="pinLbl">4-digit PIN</span><button type="button" class="show" id="showPin" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Show</span></button></div>
 <div class="pins" id="pins" role="group" aria-labelledby="pinLbl">
 <input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 1"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 2"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 3"><input inputmode="numeric" maxlength="1" autocomplete="off" aria-label="PIN digit 4">
@@ -421,7 +421,7 @@ body,.panel{background:radial-gradient(800px 480px at 100% -10%,rgba(124,58,237,
 <button class="btn p l" id="loginBtn" type="submit">Continue</button>
 <p class="agree" style="margin:10px 0 0;font-size:.85rem;color:var(--muted);line-height:1.45">You are chatting with an AI. Names, numbers and PINs are hidden before the AI sees your message, and teachers approve reports and meetings. By continuing you agree. <button type="button" class="link" id="agreeMore" style="font-size:inherit">Details</button></p>
 <div class="links"><button type="button" class="link" id="forgot">Forgot PIN? Call office</button><button type="button" class="link" id="whatIs">What is UniQ?</button></div>
-<div class="links" style="justify-content:center"><a class="link" href="/">← Not a parent? Back to start</a></div>
+<div class="links" style="justify-content:center"><a class="link" href="/teacher/login">I'm a teacher → sign in with school email</a></div>
 </form>
 <div class="foot"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg>Private · Teacher-approved · Sources shown</div>
 </div>
@@ -451,6 +451,7 @@ body,.panel{background:radial-gradient(800px 480px at 100% -10%,rgba(124,58,237,
 <button class="kid" id="kidBtn" type="button" aria-label="Child and settings"><span class="av" id="kidAv">AA</span><span id="kidName">Child · 4A</span></button>
 <h1 id="chatTitle">Chat about your child</h1>
 <div class="sp"></div>
+<button class="pill" id="notYou" type="button" title="Log out if this is not your child" style="cursor:pointer;border:0">Not you? Log out</button>
 <span class="pill">Pilot</span>
 <button class="ib" id="updBtn" type="button" aria-label="Meetings and teacher replies" hidden><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="dot" id="updDot" hidden></span></button>
 <button class="ib" id="privBtn" type="button" aria-label="Privacy and data"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/></svg></button>
@@ -633,7 +634,8 @@ var intro=p.body,outro="";
 if(p.slots.length){
 var parts=p.body.split("\n\n");if(parts.length>1){outro=parts.pop();intro=parts.join("\n\n")}
 }
-bubble(st,intro,p.slots.length?null:p.sources);
+var noAns=/don.t have that|not in the school|maloomat nahi|maaloomat nahi|معلومات نہیں/i.test(p.raw);
+bubble(st,intro,p.slots.length||noAns?null:p.sources);
 if(p.slots.length)slotCard(st,p.slots,live,outro,p.sources);
 if(p.rate&&live)rateCard(st);
 if(kids().length>1&&/which child|which of your children|kaun ?s[ae] bach|kis bach|کون سا بچ|کس بچ/i.test(p.raw))kidPick(st,live);
@@ -642,13 +644,14 @@ down();
 function kidPick(st,live){var c=el("div","sub");c.innerHTML="<h3>Choose a child</h3>";var box=el("div","slots");
 kids().forEach(function(k){var b=el("button","slot");b.type="button";var a=el("b");a.textContent=initials(k);b.appendChild(a);b.appendChild(document.createTextNode(k));if(!live)b.disabled=true;b.onclick=function(){if(box.classList.contains("done")||busy)return;box.classList.add("done");b.classList.add("on");box.querySelectorAll("button").forEach(function(x){x.disabled=true});send(k,k,{raw:true})};box.appendChild(b)});
 if(!live)box.classList.add("done");c.appendChild(box);st.appendChild(c)}
+function niceSlot(l){var m=String(l).match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(.*)$/);if(!m)return l;return fD(m[1])+" · "+m[2]+"–"+m[3]+m[4]}
 function slotCard(st,slots,live,outro,sources){
 var c=el("div","sub"),h=el("h3","","Pick a free slot");c.appendChild(h);
 var box=el("div","slots");box.setAttribute("role","group");box.setAttribute("aria-label","Meeting slots");
 slots.forEach(function(s){
-var b=el("button","slot");b.type="button";b.innerHTML="<b>"+s.k+"</b>";b.appendChild(document.createTextNode(s.label));b.setAttribute("dir","auto");
+var b=el("button","slot");b.type="button";b.innerHTML="<b>"+s.k+"</b>";b.appendChild(document.createTextNode(niceSlot(s.label)));b.setAttribute("dir","auto");
 if(!live){b.disabled=true}
-b.onclick=function(){if(box.classList.contains("done")||busy)return;box.classList.add("done");b.classList.add("on");box.querySelectorAll("button").forEach(function(x){x.disabled=true});send(s.k,s.k+" · "+s.label,{raw:true})};
+b.onclick=function(){if(box.classList.contains("done")||busy)return;box.classList.add("done");b.classList.add("on");box.querySelectorAll("button").forEach(function(x){x.disabled=true});send(s.k,s.k+" · "+niceSlot(s.label),{raw:true})};
 box.appendChild(b);
 });
 c.appendChild(box);
@@ -838,6 +841,8 @@ inp.addEventListener("input",grow);
 var pins=[].slice.call($("pins").querySelectorAll("input"));
 var phone=$("phone");
 function phoneDigits(){var d=phone.value.replace(/\D/g,"");if(d.indexOf("92")===0&&d.length>10)d=d.slice(2);if(d[0]==="0")d=d.slice(1);return d}
+function cleanPhone(){if(/[^\d\s+]/.test(phone.value))phone.value=""}
+phone.addEventListener("change",cleanPhone);phone.addEventListener("focus",cleanPhone);setTimeout(cleanPhone,600);setTimeout(cleanPhone,2000);
 phone.addEventListener("input",function(){var d=phone.value.replace(/[^\d]/g,"").slice(0,12);if(d[0]==="0")d=d.slice(1);d=d.slice(0,10);phone.value=d.length>3?d.slice(0,3)+" "+d.slice(3):d;clearErr();if(d.length===10&&!pinVal())pins[0].focus()});
 pins.forEach(function(p,i){
 p.addEventListener("input",function(){var v=p.value.replace(/\D/g,"");if(v.length>1){fillPins(v);return}p.value=v;p.classList.toggle("f",!!v);clearErr();if(v&&i<3)pins[i+1].focus();if(v&&i===3&&pinVal().length===4)$("loginForm").requestSubmit&&$("loginForm").requestSubmit()});
@@ -951,10 +956,16 @@ function updHTML(u){
 if(!u)return'<p class="empty">Loading…</p>';
 var today=new Date();today.setHours(0,0,0,0);
 var up=(u.meetings||[]).filter(function(m){return new Date(m.date+"T00:00:00")>=today});
-var h='<div class="grp">Meetings</div>';
+var h='';
+var wM=up.filter(function(m){return m.status==="Requested"}),wR=(u.pending_reports||[]),wQ=(u.replies||[]).filter(function(r){return r.status!=="closed"});
+if(wM.length||wR.length||wQ.length){h+='<div class="grp">Waiting on the teacher</div>';
+wR.forEach(function(r){h+='<div class="it"><b>Learning report<span class="st wait">Teacher review</span></b><small>Asked '+hx(fAgo(r.at))+'</small></div>'});
+wM.forEach(function(m){h+='<div class="it"><b>Meeting · '+hx(fD(m.date))+' '+hx(String(m.start).slice(0,5))+'<span class="st wait">Waiting for teacher</span></b><small>with '+hx(m.teacher||"the teacher")+'</small></div>'});
+wQ.slice(0,5).forEach(function(r){h+='<div class="it"><b>'+hx(TOPIC[r.topic]||"Message")+'<span class="st wait">Waiting for reply</span></b><small>Asked '+hx(fAgo(r.at))+'</small><p class="q">'+hx(r.question)+'</p></div>'})}
+h+='<div class="grp">Meetings</div>';
 if(!up.length)h+='<p class="empty">No upcoming meetings. Ask in the chat, e.g. "Book a meeting with the Maths teacher".</p>';
 up.forEach(function(m){var c=m.status==="Confirmed"?"ok":m.status==="Declined"?"no":"wait",lbl=m.status==="Requested"?"Waiting for teacher":m.status;
-h+='<div class="it"><b>'+hx(fD(m.date))+' · '+hx(String(m.start).slice(0,5))+'<span class="st '+c+'">'+hx(lbl)+'</span></b><small>'+hx(m.type==="PTM"?"Parent-teacher meeting":"Teacher meeting")+' with '+hx(m.teacher||"the teacher")+'</small>'+(m.teacher_reply?'<p>“'+hx(m.teacher_reply)+'”</p>':'')+'</div>'});
+h+='<div class="it"><b>'+hx(fD(m.date))+' · '+hx(String(m.start).slice(0,5))+'<span class="st '+c+'">'+hx(lbl)+'</span></b><small>'+"Parent-teacher meeting"+' with '+hx(m.teacher||"the teacher")+'</small>'+(m.teacher_reply?'<p>“'+hx(m.teacher_reply)+'”</p>':'')+'</div>'});
 var rs=(u.replies||[]);
 h+='<div class="grp">Teacher replies</div>';
 if(!rs.length)h+='<p class="empty">No messages to teachers yet.</p>';
@@ -975,6 +986,7 @@ var open=document.querySelector(".sheet.upd [data-k='body']");if(open)open.inner
 if(sideVisible()&&document.visibilityState==="visible")setTimeout(markSeen,4000)}).catch(function(){})}
 function openUpd(){sheet("tUpd",function(s){s.querySelector('[data-k="body"]').innerHTML=updHTML(UPD);var c=s.querySelector('[data-a="close"]');if(c)c.onclick=closeSheet});markSeen();loadUpd()}
 $("updBtn").onclick=openUpd;
+$("notYou").onclick=function(){doLogout()};
 function startUpd(){loadUpd();clearInterval(updTimer);updTimer=setInterval(loadUpd,60000)}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&child)loadUpd()});
 $("agreeMore").onclick=function(){openConsent(false)};

@@ -55,15 +55,12 @@ export default function Insights() {
       <PageHead title="Insights" sub="Parent questions to UniQ over the last 4 weeks. Test-runner traffic and logins are excluded." />
       <ErrorBox msg={err} />
       <div className="stats">
-        <K l="Questions, last 14 days" n={kpi?.total} d={kpi ? `${delta >= 0 ? "+" : ""}${delta} vs previous 14 days` : ""} spark={days?.slice(14).map(x => x.n)} />
         <K l="Couldn't answer" n={kpi?.cna} d="Passed to you instead of guessing" />
         <K l="Test pass rate" n={kpi ? (kpi.cases ? Math.round(kpi.pass / kpi.cases * 100) : 0) : undefined} suffix="%" d={kpi ? `${kpi.pass} of ${kpi.cases} automated cases` : ""} />
         <K l="Average parent rating" n={kpi?.rating === null ? undefined : kpi ? Math.round(kpi.rating! * 10) / 10 : undefined} d={kpi ? (kpi.ratings ? `${kpi.ratings} ratings, out of 5` : "No ratings yet") : ""} empty={kpi?.rating === null} />
       </div>
 
-      <div className="grid2">
-        <section className="card flush"><div className="section-h">Questions per day</div>
-          <div className="chart-box">{days ? <Line data={days} /> : <div className="sk" style={{ height: 180 }} />}</div></section>
+      <div>
         <section className="card flush"><div className="section-h">Top topics</div>
           {topics === null ? <div className="chart-box"><div className="sk" style={{ height: 180 }} /></div> : topics.length === 0 ? <p className="muted" style={{ padding: 16 }}>No questions yet.</p> : (
             <ul className="bars">{topics.map(([k, n]) => (

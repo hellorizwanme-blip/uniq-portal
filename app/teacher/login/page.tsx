@@ -66,11 +66,7 @@ export default function Login() {
         <div className="inner">
           <h1>Sign in to UniQ</h1>
           <p className="lead">Grade 4 · A pilot. Accounts are created by the school office.</p>
-          <div className={clsx("seg role", role === "teacher" && "t")} role="tablist" aria-label="I am a">
-            <span className="thumb" aria-hidden="true" />
-            <button type="button" role="tab" aria-selected={role === "parent"} className={clsx(role === "parent" && "on")} onClick={() => setRole("parent")}>Parent</button>
-            <button type="button" role="tab" aria-selected={role === "teacher"} className={clsx(role === "teacher" && "on")} onClick={() => setRole("teacher")}>Teacher</button>
-          </div>
+          <p className="help" style={{ marginTop: -4 }}>Parent? <a href="/parent">Sign in with your WhatsApp number and PIN →</a></p>
           <div style={{ height: 20 }} />
           <ErrorBox msg={err} />
 
@@ -79,7 +75,7 @@ export default function Login() {
               <label className="field"><span>School email</span>
                 <input type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required placeholder="name@school.edu.pk" />
               </label>
-              <label className="field"><span className="row">Password<span className="grow" />
+              <label className="field"><span className="row" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>Password
                 <button type="button" className="linkbtn" onClick={() => setHint("Ask the school office to reset your password.")}>Forgot password?</button></span>
                 <input type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />
                 {hint && <div className="help" role="status">{hint}</div>}
