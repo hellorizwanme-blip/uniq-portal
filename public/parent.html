@@ -644,6 +644,13 @@ down();
 function kidPick(st,live){var c=el("div","sub");c.innerHTML="<h3>Choose a child</h3>";var box=el("div","slots");
 kids().forEach(function(k){var b=el("button","slot");b.type="button";var a=el("b");a.textContent=initials(k);b.appendChild(a);b.appendChild(document.createTextNode(k));if(!live)b.disabled=true;b.onclick=function(){if(box.classList.contains("done")||busy)return;box.classList.add("done");b.classList.add("on");box.querySelectorAll("button").forEach(function(x){x.disabled=true});send(k,k,{raw:true})};box.appendChild(b)});
 if(!live)box.classList.add("done");c.appendChild(box);st.appendChild(c)}
+function thinkLabel(q){q=String(q||"");
+if(/meet|slot|appointment|ptm|mulaqat|milna|^[a-e]\b/i.test(q))return"Checking free slots…";
+if(/report|progress|how is (my )?(child|son|daughter)|kaisa|kaisi/i.test(q))return"Preparing a request for the class teacher…";
+if(/mark|quiz|test|score|result|number/i.test(q))return"Checking released marks…";
+if(/digest|homework|diary|aaj|kal|notice|holiday|chutti/i.test(q))return"Checking 4A's diary…";
+if(/explain|how do i|samjha|lesson|parhaya|concept/i.test(q))return"Checking 4A's lesson plans…";
+return null}
 function niceSlot(l){var m=String(l).match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})(.*)$/);if(!m)return l;return fD(m[1])+" · "+m[2]+"–"+m[3]+m[4]}
 function slotCard(st,slots,live,outro,sources){
 var c=el("div","sub"),h=el("h3","","Pick a free slot");c.appendChild(h);
@@ -780,7 +787,7 @@ st.appendChild(c);down();
 function typing(label){
 var st=botRow(),t=el("div","typing",'<span class="dots"><i></i><i></i><i></i></span><span class="tl"></span>');
 st.appendChild(t);down();
-var timer=setTimeout(function(){t.querySelector(".tl").textContent=label||"Checking 4A's lesson plans…"},3000);
+var timer=setTimeout(function(){t.querySelector(".tl").textContent=label||"Thinking…"},3000);
 return {remove:function(){clearTimeout(timer);st.parentNode.remove()}};
 }
 function post(text){
@@ -803,7 +810,7 @@ hist.push({w:"u",t:display||payload});save();
 }
 if(!navigator.onLine){queue.push({p:payload,ui:u});u.meta.textContent="Waiting to send";return}
 setBusy(true);
-var ty=typing(/digest|homework|aaj|kal/i.test(payload)?"Checking 4A's diary…":null);
+var ty=typing(thinkLabel(payload));
 post(payload).then(function(reply){
 ty.remove();u.bub.classList.remove("pend");u.meta.textContent=timeNow();
 if(NEED_LOGIN.test(reply)||/^\s*You have been logged out/i.test(reply)){expire();return}
@@ -957,7 +964,7 @@ if(!u)return'<p class="empty">Loading…</p>';
 var today=new Date();today.setHours(0,0,0,0);
 var up=(u.meetings||[]).filter(function(m){return new Date(m.date+"T00:00:00")>=today});
 var h='';
-var wM=up.filter(function(m){return m.status==="Requested"}),wR=(u.pending_reports||[]),wQ=(u.replies||[]).filter(function(r){return r.status!=="closed"});
+var wM=up.filter(function(m){return m.status==="Requested"}),wR=(u.pending_reports||[]),wQ=(function(){var seen={};return(u.replies||[]).filter(function(r){if(r.status==="closed")return false;var k=String(r.question).trim().toLowerCase();if(seen[k])return false;seen[k]=1;return true})})();
 if(wM.length||wR.length||wQ.length){h+='<div class="grp">Waiting on the teacher</div>';
 wR.forEach(function(r){h+='<div class="it"><b>Learning report<span class="st wait">Teacher review</span></b><small>Asked '+hx(fAgo(r.at))+'</small></div>'});
 wM.forEach(function(m){h+='<div class="it"><b>Meeting · '+hx(fD(m.date))+' '+hx(String(m.start).slice(0,5))+'<span class="st wait">Waiting for teacher</span></b><small>with '+hx(m.teacher||"the teacher")+'</small></div>'});
@@ -966,9 +973,9 @@ h+='<div class="grp">Meetings</div>';
 if(!up.length)h+='<p class="empty">No upcoming meetings. Ask in the chat, e.g. "Book a meeting with the Maths teacher".</p>';
 up.forEach(function(m){var c=m.status==="Confirmed"?"ok":m.status==="Declined"?"no":"wait",lbl=m.status==="Requested"?"Waiting for teacher":m.status;
 h+='<div class="it"><b>'+hx(fD(m.date))+' · '+hx(String(m.start).slice(0,5))+'<span class="st '+c+'">'+hx(lbl)+'</span></b><small>'+"Parent-teacher meeting"+' with '+hx(m.teacher||"the teacher")+'</small>'+(m.teacher_reply?'<p>“'+hx(m.teacher_reply)+'”</p>':'')+'</div>'});
-var rs=(u.replies||[]);
+var rs=(u.replies||[]).filter(function(r){return r.status==="closed"&&r.reply});
 h+='<div class="grp">Teacher replies</div>';
-if(!rs.length)h+='<p class="empty">No messages to teachers yet.</p>';
+if(!rs.length)h+='<p class="empty">No teacher replies yet.</p>';
 rs.slice(0,6).forEach(function(r){var done=r.status==="closed"&&r.reply;
 h+='<div class="it'+(done&&!r.parent_seen?' new':'')+'"><b>'+hx(TOPIC[r.topic]||"Message")+(done?'':'<span class="st wait">Waiting for reply</span>')+'</b><small>'+hx(r.teacher||"Class teacher")+(r.at?' · '+hx(fAgo(r.at)):'')+'</small><p class="q">'+hx(r.question)+'</p>'+(done?'<p>'+hx(r.reply)+'</p>':'')+'</div>'});
 var rp=(u.reports||[])[0];
